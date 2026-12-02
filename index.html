@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>138 Case Desk</title>
+<meta name="theme-color" content="#1e2a78">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Case Desk">
+<script>
+  // Sirf install hone wale app (PWA) me: manifest + icons + service worker. Google link me nahi.
+  (function(){
+    var h = location.hostname;
+    if (h.indexOf('google') >= 0) return;
+    var add = function(rel, href, extra){ var l=document.createElement('link'); l.rel=rel; l.href=href; if(extra) for(var k in extra) l.setAttribute(k, extra[k]); document.head.appendChild(l); };
+    add('manifest', 'manifest.webmanifest');
+    add('apple-touch-icon', 'icons/apple-touch-icon.png');
+    add('icon', 'icons/icon-192.png', {type:'image/png', sizes:'192x192'});
+    if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213d; --ink2:#3d4a66; --mut:#7a849a; --line:#e3e7ee; --bg:#f4f6fa; --card:#fff;
+    --acc:#f7c600; --acc2:#fff6c7; --ok:#1d8a4e; --bad:#c0392b; --blue:#2457c5;
+    --r:14px; --sh:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#eef2ff;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-text-size-adjust:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .hide{display:none!important}
+
+  /* top bar */
+  header{position:sticky;top:0;z-index:20;color:#fff;padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding-top:max(9px,env(safe-area-inset-top));
+    background:linear-gradient(110deg,#0f1a3a 0%,#1e2a78 35%,#5b2ea6 70%,#a11d6f 100%);background-size:200% 100%;animation:hdr 18s ease infinite;
+    border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#f7c600,#ff8a00,#ff3d77,#7c3aed,#06b6d4,#f7c600) 1;
+    box-shadow:0 4px 18px rgba(15,26,58,.25)}
+  @keyframes hdr{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  header .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#ffe066,#f7c600 55%,#ff9f1c);color:#14213d;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none;box-shadow:0 3px 10px rgba(247,198,0,.35)}
+  header .brand{display:flex;flex-direction:column;line-height:1.15;flex:none}
+  header .ttl{font-weight:800;letter-spacing:.2px;font-size:16px}
+  header .co{font-size:10.5px;font-weight:800;letter-spacing:2.2px;background:linear-gradient(90deg,#ffe066,#ffb703,#ff8fab);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px}
+  header .quote{flex:1 1 300px;min-width:0;display:flex;align-items:center;gap:10px;justify-content:center;padding:6px 14px;margin:0 6px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;cursor:pointer;backdrop-filter:blur(4px)}
+  header .quote .qtag{flex:none;font-size:10px;font-weight:800;letter-spacing:.8px;color:#14213d;background:#ffe066;border-radius:6px;padding:2px 7px}
+  header .quote .qtxt{font-family:"Tiro Devanagari Hindi","Noto Sans Devanagari",serif;font-size:15.5px;line-height:1.35;color:#fff8e1;
+    text-shadow:0 1px 2px rgba(0,0,0,.25);overflow:hidden;text-overflow:ellipsis;animation:qin .6s ease}
+  @keyframes qin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (max-width:760px){
+    header .who{display:none}
+    header{gap:9px;padding:8px 12px}
+    header .quote{order:5;flex:1 1 100%;margin:2px 0 0;padding:6px 10px;justify-content:flex-start}
+    header .quote .qtxt{font-size:14px}
+    header .co{font-size:9.5px;letter-spacing:1.6px}
+  }
+
+  /* rangeen background + ghoomta tarazu */
+  .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    background:linear-gradient(-45deg,#e0e7ff,#fce7f3,#dcfce7,#e0f2fe,#fef3c7,#ede9fe);background-size:400% 400%;animation:bgmove 30s ease infinite}
+  @keyframes bgmove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .bgfx .law{position:absolute;color:#3b2f8f;opacity:.07}
+  .bgfx .law svg{width:100%;height:100%;display:block}
+  .bgfx .l1{width:min(70vw,620px);height:min(70vw,620px);left:50%;top:52%;margin:calc(min(70vw,620px)/-2) 0 0 calc(min(70vw,620px)/-2);animation:spin 90s linear infinite}
+  .bgfx .l2{width:150px;height:150px;left:4%;top:16%;color:#be185d;opacity:.08;animation:spinr 45s linear infinite, floaty 9s ease-in-out infinite}
+  .bgfx .l3{width:120px;height:120px;right:5%;bottom:10%;color:#0f766e;opacity:.08;animation:spin 55s linear infinite, floaty 11s ease-in-out infinite}
+  .bgfx .l4{width:90px;height:90px;right:22%;top:12%;color:#c2410c;opacity:.07;animation:spinr 70s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinr{to{transform:rotate(-360deg)}}
+  @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -18px}}
+  @media (prefers-reduced-motion:reduce){ .bgfx,.bgfx .law,header{animation:none!important} }
+  #vApp,#vLogin,#vSetup{position:relative;z-index:1}
+  .box .co{font-size:11px;font-weight:800;letter-spacing:2px;color:#7c3aed;margin:-2px 0 8px}
+  header .who{margin-left:auto;text-align:right;font-size:12px;line-height:1.2;opacity:.85;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .out{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px}
+  nav{display:flex;gap:6px;padding:10px 14px 0;max-width:900px;margin:0 auto}
+  nav button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;font-weight:600;color:var(--ink2)}
+  nav button.on{background:linear-gradient(120deg,#14213d,#3b3f8f);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(43,47,119,.25)}
+
+  main{max-width:900px;margin:0 auto;padding:12px 14px 90px}
+
+  /* login */
+  .auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .box{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:26px 22px;width:100%;max-width:380px}
+  .box h1{margin:0 0 4px;font-size:22px}
+  .box p.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+  label{display:block;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 5px}
+  input[type=text],input[type=password],input[type=date],input[type=search],textarea,select{
+    width:100%;border:1px solid #cfd6e2;border-radius:10px;padding:11px 12px;background:#fff;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(36,87,197,.15)}
+  textarea{min-height:84px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:var(--ink);color:#fff}
+  .btn.full{width:100%;margin-top:18px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid #cfd6e2}
+  .btn.acc{background:var(--acc);color:var(--ink)}
+  .btn.red{background:#fff;color:var(--bad);border:1px solid #f0c8c3}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+  .link{background:none;border:0;color:var(--blue);padding:0;margin-top:14px;font-size:13px;text-decoration:underline}
+  .err{color:var(--bad);font-size:13px;margin-top:10px;min-height:1em}
+
+  /* date bar */
+  .datebar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:10px}
+  .datebar .nav{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;flex:none}
+  .datebar .mid{flex:1;text-align:center;position:relative}
+  .datebar .big{font-weight:800;font-size:17px}
+  .datebar .small{font-size:12px;color:var(--mut)}
+  .datebar input[type=date]{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--ink2);white-space:nowrap}
+  .chip b{color:var(--ink)}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700}
+  .summary{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px;color:var(--mut);font-size:13px}
+
+  /* groups + cards */
+  .grp{margin:16px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--ink2);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .grp:after{content:"";flex:1;height:1px;background:var(--line)}
+  .court-h{margin:22px 0 6px;padding:10px 14px;background:linear-gradient(120deg,var(--cc,#14213d),color-mix(in srgb,var(--cc,#14213d) 70%,#000));
+    color:#fff;border-radius:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px color-mix(in srgb,var(--cc,#14213d) 30%,transparent)}
+  .court-h .cnt{background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:13px}
+  .card .ctop{height:4px;margin:-13px -14px 10px;border-radius:var(--r) var(--r) 0 0;background:var(--cc,#cbd5e1)}
+  .card .tag.court{background:color-mix(in srgb,var(--cc) 12%,#fff);color:var(--cc)}
+  .chip.court.on{background:var(--cc);border-color:var(--cc);color:#fff}
+  .chip.court{border-color:color-mix(in srgb,var(--cc) 35%,#fff);color:var(--cc)}
+  .badge.court{background:color-mix(in srgb,var(--cc) 13%,#fff);color:var(--cc)}
+  .cdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc);margin-right:6px;vertical-align:1px}
+  .datebar{border-top:4px solid #5b3fa8}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:13px 14px;margin:8px 0;border-left:5px solid var(--cc,var(--acc));overflow:hidden}
+  .card.done{border-left-color:var(--ok)}
+  .card .top{display:flex;align-items:flex-start;gap:8px}
+  .card .cc{font-weight:800;font-size:16px}
+  .card .bn{font-weight:600;color:var(--ink2);margin-top:1px}
+  .card .tag{margin-left:auto;font-size:11px;font-weight:700;background:var(--acc2);color:#6b5600;border-radius:6px;padding:3px 7px;white-space:nowrap}
+  .card .tag.ok{background:#dff3e8;color:var(--ok)}
+  .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;font-size:13px}
+  .kv div span{display:block;font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+  .kv div{word-break:break-word}
+  .kv .wide{grid-column:1/-1}
+  .kv .hl{background:var(--acc2);border-radius:8px;padding:5px 8px;margin:0 -8px}
+  .card .act{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .card .lu{margin-right:auto;font-size:12px;color:var(--ink2);background:#f1f5ff;border-radius:8px;padding:5px 9px}
+  .card .lu b{color:var(--ink)}
+  .card .lu.muted{background:none;color:var(--mut);padding-left:0}
+  .empty{text-align:center;color:var(--mut);padding:40px 10px}
+  .empty .ic{font-size:34px}
+  @media (min-width:640px){ .kv{grid-template-columns:repeat(4,minmax(0,1fr))} .kv .wide{grid-column:span 2} }
+
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(10,18,36,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .18s ease-out}
+  @media (min-width:640px){ .ov{align-items:center} .sheet{border-radius:18px} }
+  @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet h2{margin:0;font-size:18px}
+  .sheet .meta{color:var(--mut);font-size:13px;margin-top:2px}
+  .row2{display:flex;gap:8px;margin-top:18px}
+  .row2 .btn{flex:1}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .quick button{border:1px solid var(--line);background:#f7f8fb;border-radius:8px;padding:5px 9px;font-size:12px}
+  .old{font-size:12px;color:var(--mut);margin-top:4px}
+
+  /* users */
+  .ucard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center}
+  .ucard .av{width:38px;height:38px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-weight:800;flex:none}
+  .ucard .nm{font-weight:700}
+  .ucard .sm{font-size:12px;color:var(--mut)}
+  .ucard.off{opacity:.55}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;margin-right:4px;background:#eef1f6;color:var(--ink2)}
+  .badge.adm{background:var(--ink);color:#fff}
+  .checks{display:grid;gap:6px}
+  .checks label{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);margin:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .checks input{width:18px;height:18px}
+  .sw{display:flex;align-items:center;gap:9px;margin-top:14px;font-weight:600;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}
+  .sw input{width:18px;height:18px}
+
+  /* status pills */
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12.5px;line-height:1.5;
+    color:var(--c,#475569);background:#f1f5f9;background:color-mix(in srgb,var(--c,#475569) 11%,#fff);
+    border:1px solid #e2e8f0;border-color:color-mix(in srgb,var(--c,#475569) 30%,#fff)}
+  .pill.ghost{opacity:.75;font-weight:600}
+  .kv div span.pill,.kv div span.arrow{display:inline-block;font-size:12.5px;text-transform:none;letter-spacing:0}
+  .kv div span.pill{color:var(--c,#475569)}
+  .arrow{color:var(--mut);margin:0 4px;font-size:12px}
+  .card .tag.pend{background:#fff1e6;color:#c2410c}
+  .card .tag.closed{background:#eef0f3;color:#6b7280}
+  .sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}
+  .sgrid button{position:relative;border:1.5px solid #e2e8f0;border-color:color-mix(in srgb,var(--c) 35%,#fff);background:#fff;color:var(--c);
+    border-radius:10px;padding:9px 4px 8px;font-weight:800;font-size:13px}
+  .sgrid button small{display:block;font-size:9.5px;font-weight:700;opacity:.7;letter-spacing:.3px}
+  .sgrid button.on{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 3px 10px color-mix(in srgb,var(--c) 35%,transparent)}
+  .slabel{font-size:11px;font-weight:700;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.4px}
+  .hint{font-size:12px;color:var(--mut);margin-top:6px}
+  .hint b{color:var(--ink2)}
+  .formcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:6px 16px 18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:420px){ .grid2{grid-template-columns:1fr} }
+  .req{color:var(--bad)}
+  .pendhead{background:linear-gradient(135deg,#14213d,#2a3a63);color:#fff;border-radius:var(--r);padding:14px 16px;display:flex;gap:18px;align-items:flex-end}
+  .pendhead .n{font-size:30px;font-weight:800;line-height:1}
+  .pendhead .l{font-size:12px;opacity:.8}
+  .datehead{margin:18px 2px 4px;font-weight:800;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+  .datehead span{color:#c2410c;font-weight:700;font-size:12px}
+  nav{overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;white-space:nowrap}
+
+  /* layout: bade screen pe side panel */
+  .layout{max-width:900px;margin:0 auto}
+  .side{display:none}
+  .sidem{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin:0 0 12px;overflow:hidden}
+  .sidem summary{padding:11px 14px;font-weight:800;color:var(--ink2);cursor:pointer;list-style:none}
+  .sidem summary::-webkit-details-marker{display:none}
+  .sidem[open] summary{border-bottom:1px solid var(--line)}
+  .sidem > div{padding:4px 12px 12px}
+  @media (min-width:1100px){
+    nav{max-width:1290px}
+    .layout{max-width:1290px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;padding:0 14px}
+    .layout main{max-width:none;margin:0;padding-left:0;padding-right:0}
+    .side{display:block;position:sticky;top:64px;align-self:start;max-height:calc(100vh - 76px);overflow:auto;padding:12px 2px 30px}
+    .sidem{display:none}
+  }
+  .sc{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+  .sc h3{margin:0;padding:11px 14px;font-size:14px;color:#fff;display:flex;justify-content:space-between;align-items:center;
+    background:linear-gradient(120deg,var(--cc),color-mix(in srgb,var(--cc) 65%,#000))}
+  .sc h3 small{font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;font-size:11.5px}
+  .sc .rows{padding:6px 10px 10px}
+  .srow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 4px;border-radius:8px;text-align:left}
+  .srow:hover{background:#f6f7fb}
+  .srow .bar{height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}
+  .srow .bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+  .srow b{font-size:13.5px;min-width:34px;text-align:right}
+  .sgap{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.4px;margin:9px 4px 2px;text-transform:uppercase}
+  .srow.cl{opacity:.72}
+  .sidetitle{font-weight:800;color:var(--ink2);margin:2px 2px 10px;font-size:13px;letter-spacing:.3px}
+
+  /* court dashboard */
+  .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .sidem .sidetitle{display:none}
+  .dash .t{position:relative;overflow:hidden;border-radius:16px;padding:12px 14px 11px;color:#fff;cursor:pointer;border:0;text-align:left;
+    background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 62%,#000));box-shadow:0 6px 18px color-mix(in srgb,var(--cc) 30%,transparent)}
+  .dash .t:after{content:"⚖";position:absolute;right:10px;top:4px;font-size:44px;opacity:.13}
+  .dash .t .nm{font-size:12px;font-weight:800;letter-spacing:.5px;opacity:.92}
+  .dash .t .n{font-size:30px;font-weight:800;line-height:1.1;margin-top:2px}
+  .dash .t .l{font-size:11.5px;opacity:.85}
+  .dash .t .p{display:inline-block;margin-top:7px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700}
+  .dash .t.all{--cc:#14213d}
+  .dash .t.all{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:9px 14px}
+  .dash .t.all .n{font-size:22px;margin:0}
+  .dash .t.all .p{margin:0 0 0 auto}
+  .dash .t.all:after{display:none}
+  @media (max-width:560px){
+    .dash{gap:7px}
+    .dash .t{padding:10px 9px 9px;border-radius:13px}
+    .dash .t .nm{font-size:10px;letter-spacing:.2px}
+    .dash .t .n{font-size:24px}
+    .dash .t .l{font-size:10.5px}
+    .dash .t .p{font-size:10px;padding:2px 7px;margin-top:5px}
+    .dash .t:after{font-size:30px;right:6px}
+  }
+
+  /* ☰ menu drawer */
+  header .menubtn{flex:none;width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:21px;line-height:1}
+  nav#drawer{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:84vw;z-index:45;margin:0;max-width:min(84vw,290px);
+    display:flex;flex-direction:column;gap:4px;padding:0 12px 16px;background:#fff;overflow-y:auto;
+    transform:translateX(-105%);transition:transform .22s ease;box-shadow:6px 0 30px rgba(15,26,58,.25)}
+  body.menu nav#drawer{transform:none}
+  #navBg{position:fixed;inset:0;background:rgba(10,18,36,.45);z-index:44;display:none}
+  body.menu #navBg{display:block}
+  nav#drawer .dhead{display:flex;gap:10px;align-items:center;margin:0 -12px 8px;padding:18px 16px 14px;color:#fff;
+    background:linear-gradient(120deg,var(--th1,#1e2a78),var(--th2,#5b2ea6))}
+  nav#drawer .dlogo{width:40px;height:40px;border-radius:11px;background:#ffe066;display:grid;place-items:center;font-size:20px}
+  nav#drawer .dname{font-weight:800}
+  nav#drawer .dcourt{font-size:12px;opacity:.85}
+  nav#drawer button{flex:none;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;color:var(--ink2);box-shadow:none}
+  nav#drawer button:hover{background:#f1f5f9}
+  nav#drawer button.on{background:color-mix(in srgb,var(--th,#3b3f8f) 12%,#fff);color:var(--th,#3b3f8f);box-shadow:inset 4px 0 0 var(--th,#3b3f8f)}
+  nav#drawer button.hide{display:none}
+  nav#drawer .dout{color:#b91c1c;border-top:1px solid var(--line);border-radius:0;margin-top:6px}
+  .ptitle{font-weight:800;font-size:19px;margin:4px 2px 12px;color:var(--th,var(--ink))}
+
+  /* calendar */
+  .calbar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:10px;border-top:4px solid var(--th,#5b3fa8)}
+  .calbar .nav{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;flex:none}
+  .calbar .calm{flex:1;text-align:center;font-weight:800;font-size:17px}
+  .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+  .calgrid .wd{text-align:center;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.5px;padding:4px 0}
+  .calgrid .wd.sun{color:#dc2626}
+  .cday{background:#fff;border:1px solid var(--line);border-radius:12px;min-height:74px;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;position:relative}
+  .cday:hover{border-color:var(--th,#5b3fa8);box-shadow:0 2px 10px rgba(20,33,61,.1)}
+  .cday.out{visibility:hidden}
+  .cday.sun{background:#fff5f5}
+  .cday.today{border:2px solid var(--th,#5b3fa8);box-shadow:0 0 0 3px color-mix(in srgb,var(--th,#5b3fa8) 18%,transparent)}
+  .cday .dn{font-weight:800;font-size:13px;color:var(--ink2)}
+  .cday .tot{align-self:flex-start;font-weight:800;font-size:13px;color:#fff;background:var(--th,#3b3f8f);border-radius:999px;padding:1px 8px}
+  .cday .pend{position:absolute;top:5px;right:5px;font-size:10px;font-weight:800;color:#c2410c}
+  .cday .cs{display:flex;flex-wrap:wrap;gap:3px}
+  .cday .cs span{font-size:10px;font-weight:800;border-radius:6px;padding:0 4px;color:#fff;background:var(--cc)}
+  .cday.none .dn{color:#cbd5e1}
+  .cday .hol{font-size:10px;font-weight:800;color:#b45309;background:#fff7e0;border-radius:6px;padding:1px 4px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cday .hol.obs{color:#64748b;background:#f1f5f9;font-weight:600}
+  .cday:has(.hol:not(.obs)){background:#fffbeb;border-color:#fcd34d}
+  .hlist{margin-top:10px;background:#fff;border-radius:12px;box-shadow:var(--sh);padding:10px 14px;font-size:13px;color:var(--ink)}
+  .hlist b{display:block;margin-bottom:6px}
+  .hlist div{padding:3px 0;border-top:1px dashed var(--line)}
+  .hlist div span{display:inline-block;min-width:74px;font-weight:800;color:#b45309}
+  .hlist div.obs{color:var(--mut)} .hlist div.obs span{color:var(--mut)}
+  @media (max-width:560px){ .cday .hol{background:none;padding:0;font-size:13px} .cday .hol .ht{display:none} }
+  @media (max-width:560px){ .cday{min-height:62px;padding:4px;border-radius:9px} .cday .tot{font-size:11.5px;padding:0 6px} .cday .cs{display:none} .calgrid{gap:4px} }
+
+  /* court theme (jab user ko ek hi court mila ho) */
+  body.themed header{background:linear-gradient(110deg,var(--th1),var(--th) 55%,var(--th2));animation:none}
+  body.themed .bgfx{background:linear-gradient(-45deg,color-mix(in srgb,var(--th) 14%,#fff),#f8fafc,color-mix(in srgb,var(--th) 9%,#fff),color-mix(in srgb,var(--th) 18%,#fff));background-size:400% 400%}
+  body.themed .bgfx .law{color:var(--th)}
+  body.themed .btn:not(.ghost):not(.red):not(.acc):not(.rbtn){background:var(--th1)}
+  body.themed .chip.on:not(.court){background:var(--th);border-color:var(--th);color:#fff}
+  body.themed .datebar{border-top:4px solid var(--th)}
+  body.themed header .logo{background:#fff;color:var(--th)}
+
+  /* summon / warrant */
+  .phead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:10px 12px}
+  .seg{display:flex;background:#eef1f6;border-radius:12px;padding:3px}
+  .seg button{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:700;color:var(--ink2)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,33,61,.15)}
+  .seg button b{background:#c2410c;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+  .pact{display:flex;gap:8px}
+  .pc{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:8px 0;border-left:5px solid var(--cc)}
+  .pc.ok{background:#f3fbf6}
+  .pc .tick{flex:none;width:30px;height:30px;margin-top:2px;accent-color:#15803d;cursor:pointer}
+  .pc .body{flex:1;min-width:0}
+  .pc .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pc .cc{font-weight:800;font-size:15.5px}
+  .pc .nm{font-weight:600;color:var(--ink2);margin-top:2px}
+  .pc .meta{font-size:12.5px;color:var(--mut);margin-top:5px;display:flex;gap:6px 14px;flex-wrap:wrap}
+  .pc .meta b{color:var(--ink2)}
+  .pc .late{color:#b91c1c;font-weight:800}
+  .pc .by{font-size:12px;color:#15803d;font-weight:700;margin-top:6px}
+
+  /* reports */
+  .rhead{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 16px;margin-bottom:12px}
+  .rhead .rt{font-weight:800;font-size:17px}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .rcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px 16px;border-top:4px solid var(--c);display:flex;flex-direction:column}
+  .rcard .ri{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 12%,#fff)}
+  .rcard h4{margin:10px 0 4px;font-size:15.5px;color:var(--c)}
+  .rcard p{margin:0 0 4px;font-size:12.5px;color:var(--mut);flex:0}
+  .rcard .rbtn{margin-top:12px;background:var(--c);width:100%}
+  .rcard .rres{font-size:12.5px;margin-top:8px;min-height:1em}
+  .rcard .rres a{color:var(--c);font-weight:800}
+  .rcard .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+  .rcard .grid2 > div{min-width:0}
+  .rcard input[type=date]{min-width:0;width:100%;padding:10px 8px;font-size:13.5px}
+
+  /* toast + loader */
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;box-shadow:var(--sh);z-index:80;font-size:14px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+  #toast.show{opacity:1}
+  #toast.bad{background:var(--bad)}
+  #load{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;overflow:hidden}
+  #load:after{content:"";position:absolute;height:100%;width:40%;background:var(--acc);animation:ld 1s infinite linear}
+  @keyframes ld{from{left:-40%}to{left:100%}}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true">
+  <div class="law l1"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="28" r="9"/><line x1="100" y1="37" x2="100" y2="168"/><path d="M70 176h60M80 168h40"/><line x1="34" y1="56" x2="166" y2="56"/><path d="M34 56 15 112M34 56l19 56M166 56l-19 56M166 56l19 56"/><path d="M9 112h50a25 18 0 0 1-50 0zM141 112h50a25 18 0 0 1-50 0z"/></g></svg></div>
+  <div class="law l2"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="28" r="9"/><line x1="100" y1="37" x2="100" y2="168"/><path d="M70 176h60M80 168h40"/><line x1="34" y1="56" x2="166" y2="56"/><path d="M34 56 15 112M34 56l19 56M166 56l-19 56M166 56l19 56"/><path d="M9 112h50a25 18 0 0 1-50 0zM141 112h50a25 18 0 0 1-50 0z"/></g></svg></div>
+  <div class="law l3"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="28" r="9"/><line x1="100" y1="37" x2="100" y2="168"/><path d="M70 176h60M80 168h40"/><line x1="34" y1="56" x2="166" y2="56"/><path d="M34 56 15 112M34 56l19 56M166 56l-19 56M166 56l19 56"/><path d="M9 112h50a25 18 0 0 1-50 0zM141 112h50a25 18 0 0 1-50 0z"/></g></svg></div>
+  <div class="law l4"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="28" r="9"/><line x1="100" y1="37" x2="100" y2="168"/><path d="M70 176h60M80 168h40"/><line x1="34" y1="56" x2="166" y2="56"/><path d="M34 56 15 112M34 56l19 56M166 56l-19 56M166 56l19 56"/><path d="M9 112h50a25 18 0 0 1-50 0zM141 112h50a25 18 0 0 1-50 0z"/></g></svg></div>
+</div>
+<div id="load" class="hide"></div>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<section id="vLogin" class="auth hide">
+  <div class="box">
+    <h1 id="lgTitle">⚖️ 138 Case Desk</h1>
+    <div class="co">AKASA FINANCE LIMITED</div>
+    <p class="sub">Sign in with your ID</p>
+    <form id="fLogin" autocomplete="on">
+      <label>Username</label>
+      <input type="text" id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label>Password</label>
+      <input type="password" id="lgP" autocomplete="current-password" required>
+      <button class="btn full" id="lgBtn">Login</button>
+      <div class="err" id="lgErr"></div>
+    </form>
+    <button class="link" id="toSetup">Admin setup / forgot admin password?</button>
+  </div>
+</section>
+
+<!-- ADMIN SETUP -->
+<section id="vSetup" class="auth hide">
+  <div class="box">
+    <h1>Admin setup</h1>
+    <p class="sub">Run <b>adminSetupCode</b> in the Apps Script editor and enter the 6-digit code from the Execution log.</p>
+    <form id="fSetup">
+      <label>Setup code</label>
+      <input type="text" id="suC" inputmode="numeric" required>
+      <label>Admin username</label>
+      <input type="text" id="suU" autocapitalize="none" spellcheck="false" placeholder="e.g. akash" required>
+      <label>Name</label>
+      <input type="text" id="suN" placeholder="Akash Pandey">
+      <label>Password (min. 6 characters)</label>
+      <input type="password" id="suP" autocomplete="new-password" required>
+      <button class="btn full">Create admin</button>
+      <div class="err" id="suErr"></div>
+    </form>
+    <button class="link" id="toLogin">← Back to login</button>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="vApp" class="hide">
+  <header>
+    <button class="menubtn" id="btnMenu" aria-label="Menu">☰</button>
+    <button class="menubtn" id="btnHome" aria-label="Home" title="Home">🏠</button>
+    <div class="logo">⚖️</div>
+    <div class="brand"><div class="ttl" id="appTitle">138 Case Desk</div><div class="co">AKASA FINANCE LIMITED</div></div>
+    <div class="quote" id="quote" title="Tap for the next thought"><span class="qtag">आज का विचार</span><span class="qtxt" id="qtxt"></span></div>
+    <div class="who" id="who"></div>
+  </header>
+  <div id="navBg"></div>
+  <nav id="drawer">
+    <div class="dhead"><div class="dlogo">⚖️</div><div><div class="dname" id="dName"></div><div class="dcourt" id="dCourt"></div></div></div>
+    <button data-tab="cases" class="on">📅 Cases</button>
+    <button data-tab="cal">📆 Calendar</button>
+    <button data-tab="pending">⏳ Pending</button>
+    <button data-tab="add" id="tabAdd">➕ New case</button>
+    <button data-tab="search">🔍 Search</button>
+    <button data-tab="proc" id="tabProc">📮 Summon / Warrant</button>
+    <button data-tab="reports">📥 Reports</button>
+    <button data-tab="users" class="hide" id="tabUsers">👥 Users</button>
+    <div style="flex:1"></div>
+    <button class="dout" id="btnOut">🚪 Logout</button>
+  </nav>
+
+  <div class="layout">
+  <main>
+    <div class="ptitle" id="ptitle">📅 Cases</div>
+    <!-- calendar -->
+    <div id="pCal" class="hide">
+      <div class="calbar">
+        <button class="nav" id="calPrev" aria-label="Previous month">‹</button>
+        <div class="calm" id="calMonth">—</div>
+        <button class="nav" id="calNext" aria-label="Next month">›</button>
+        <button class="btn ghost sm" id="calToday">Today</button>
+      </div>
+      <div class="calgrid" id="calGrid"></div>
+      <div class="hint" id="calInfo" style="margin-top:8px"></div>
+    </div>
+    <!-- cases -->
+    <div id="pCases">
+      <div class="dash" id="dash"></div>
+      <details class="sidem" id="sideMWrap"><summary>📊 Status count by court</summary><div id="sideM"></div></details>
+      <div class="datebar">
+        <button class="nav" id="dPrev" aria-label="Previous day">‹</button>
+        <div class="mid">
+          <div class="big" id="dBig">—</div>
+          <div class="small" id="dSmall">tap to change date</div>
+          <input type="date" id="dPick" aria-label="Pick a date">
+        </div>
+        <button class="nav" id="dNext" aria-label="Next day">›</button>
+      </div>
+      <div class="chips" id="upChips"></div>
+      <div class="chips" id="courtChips"></div>
+      <div class="summary"><span id="sumTxt"></span><button class="btn ghost sm" id="btnRefresh">↻ Refresh</button></div>
+      <div id="caseList"></div>
+    </div>
+
+    <!-- pending -->
+    <div id="pPending" class="hide">
+      <div class="pendhead">
+        <div><div class="n" id="pnTotal">–</div><div class="l">Total pending</div></div>
+        <div><div class="n" id="pnToday" style="font-size:22px">–</div><div class="l">Today</div></div>
+        <div><div class="n" id="pnOld" style="font-size:22px">–</div><div class="l">Older (not updated)</div></div>
+        <button class="btn ghost sm" id="btnPendRefresh" style="margin-left:auto">↻</button>
+      </div>
+      <div class="slabel" style="margin-top:14px">By AR / Advocate</div>
+      <div class="chips" id="pnAdv"></div>
+      <div class="chips" id="pnCourt"></div>
+      <div id="pnList"></div>
+    </div>
+
+    <!-- add case -->
+    <div id="pAdd" class="hide">
+      <form id="fAdd" class="formcard" autocomplete="off">
+        <label>Court <span class="req">*</span></label>
+        <select id="aCourt"></select>
+        <div class="grid2">
+          <div><label>CC No <span class="req">*</span></label><input type="text" id="aCC" required></div>
+          <div><label>File No</label><input type="text" id="aFile"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Borrower name <span class="req">*</span></label><input type="text" id="aBorrower" required></div>
+          <div><label>Father name</label><input type="text" id="aFather" placeholder="S/O …"></div>
+        </div>
+        <label>AR / Advocate</label>
+        <input type="text" id="aAdv" list="dlAdv"><datalist id="dlAdv"></datalist>
+        <label>Judge <span class="req">*</span></label>
+        <select id="aJudge"><option value="">— select judge —</option></select>
+        <div class="grid2">
+          <div><label>Judge code</label><input type="text" id="aJCode" autocapitalize="characters" placeholder="e.g. 512T"></div>
+          <div><label>Filing date</label><input type="date" id="aFiling"></div>
+        </div>
+        <div class="hint" id="aJudgeHint">Only the judge code (AF) is written; judge name and court are filled by the sheet formulas.</div>
+        <label>Current status</label>
+        <div id="aStatus"></div>
+        <label>Status remark</label>
+        <div class="quick" id="aRemQ"></div>
+        <textarea id="aRemark" placeholder="Anything to note" style="margin-top:6px"></textarea>
+        <div class="grid2">
+          <div><label>Previous date</label><input type="date" id="aPrev"></div>
+          <div><label>Next date <span class="req">*</span></label><input type="date" id="aNext" required></div>
+        </div>
+        <div class="err" id="aErr"></div>
+        <button class="btn full" id="aSave">➕ Add case to sheet</button>
+      </form>
+      <div class="hint" style="text-align:center;margin-top:10px">The case is added as a new row at the bottom of the sheet.</div>
+    </div>
+
+    <!-- summon / warrant -->
+    <div id="pProc" class="hide">
+      <div class="phead">
+        <div class="seg">
+          <button data-pm="pending" class="on">⏳ To prepare <b id="pcPend">–</b></button>
+          <button data-pm="done">✅ Done</button>
+        </div>
+        <div class="pact">
+          <button class="btn sm" id="pcXls" style="background:#15803d">📥 Excel report</button>
+          <button class="btn ghost sm" id="pcRefresh">↻</button>
+        </div>
+      </div>
+      <div class="hint" id="pcInfo" style="margin:8px 2px 0"></div>
+      <div class="chips" id="pcSt"></div>
+      <div class="chips" id="pcCourt"></div>
+      <div id="pcList"></div>
+    </div>
+
+    <!-- reports -->
+    <div id="pReports" class="hide">
+      <div class="rhead">
+        <div><div class="rt">📥 Reports — Excel download</div><div class="hint" style="margin:2px 0 0">Each report contains only the courts allotted to you.</div></div>
+        <div style="min-width:190px"><label style="margin-top:0">Court</label><select id="rCourt"></select></div>
+      </div>
+      <div class="rgrid">
+        <div class="rcard" style="--c:#1d4ed8"><div class="ri">📅</div><h4>Cause List</h4><p>All cases of one date — one sheet per court, sorted by judge.</p>
+          <label>Date</label><input type="date" id="rCauseDate"><button class="btn rbtn" data-rep="cause">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#0f766e"><div class="ri">🗓️</div><h4>Date range list</h4><p>Cases between any two dates (e.g. next 7 days).</p>
+          <div class="grid2"><div><label>From</label><input type="date" id="rFrom"></div><div><label>To</label><input type="date" id="rTo"></div></div>
+          <label class="sw" style="margin-top:8px;font-size:13px"><input type="checkbox" id="rWithClosed"> Include closed cases</label>
+          <button class="btn rbtn" data-rep="range">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#c2410c"><div class="ri">⏳</div><h4>Pending report</h4><p>Cases not yet updated, days pending, and AR/Advocate-wise count.</p>
+          <button class="btn rbtn" data-rep="pending">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#7c3aed"><div class="ri">📊</div><h4>Status summary</h4><p>Case count per status for each court (running + closed).</p>
+          <button class="btn rbtn" data-rep="status">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#be185d"><div class="ri">📋</div><h4>Case list (filter)</h4><p>Full list filtered by status or AR/Advocate.</p>
+          <label>Status</label><select id="rStatus"></select>
+          <label>AR / Advocate (optional)</label><input type="text" id="rAdv" list="dlAdv2" placeholder="all"><datalist id="dlAdv2"></datalist>
+          <button class="btn rbtn" data-rep="list">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#15803d"><div class="ri">👨‍⚖️</div><h4>AR / Advocate report</h4><p>Running, pending, today and next-7-day cases per advocate.</p>
+          <button class="btn rbtn" data-rep="advocate">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#b91c1c"><div class="ri">📮</div><h4>Summon / Warrant (by post)</h4><p>Summon/BW/NBW/82/83 to prepare (or already done) — court-wise list.</p>
+          <div class="grid2"><div><label>Status</label><select id="rPst"><option value="ALL">All</option><option>SUMMON</option><option>BW</option><option>NBW</option><option>82</option><option>83</option></select></div>
+          <div><label>Which</label><select id="rPmode"><option value="pending">To prepare</option><option value="done">Done</option></select></div></div>
+          <button class="btn rbtn" data-rep="process">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#475569"><div class="ri">✍️</div><h4>App update log</h4><p>Who updated what and when, plus updates per user.</p>
+          <div class="grid2"><div><label>From</label><input type="date" id="rLogFrom"></div><div><label>To</label><input type="date" id="rLogTo"></div></div>
+          <button class="btn rbtn" data-rep="activity">⬇ Download</button><div class="rres"></div></div>
+      </div>
+    </div>
+
+    <!-- search -->
+    <div id="pSearch" class="hide">
+      <form id="fSearch" style="display:flex;gap:8px">
+        <input type="search" id="sQ" placeholder="CC no, file no, borrower, advocate, judge…">
+        <button class="btn">Search</button>
+      </form>
+      <div class="summary"><span id="sSum">Search cases of your courts on any date.</span></div>
+      <div id="sList"></div>
+    </div>
+
+    <!-- users -->
+    <div id="pUsers" class="hide">
+      <div class="summary"><span id="uSum"></span><button class="btn acc sm" id="btnNewUser">+ New ID</button></div>
+      <div id="uList"></div>
+    </div>
+  </main>
+  <aside id="side" class="side"></aside>
+  </div>
+</section>
+
+<!-- edit case modal -->
+<div class="ov hide" id="mEdit">
+  <div class="sheet">
+    <h2 id="eTitle"></h2>
+    <div class="meta" id="eMeta"></div>
+    <form id="fEdit"><div id="eFields"></div>
+      <div class="err" id="eErr"></div>
+      <div class="row2">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn" id="eSave">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- withdrawal reason modal -->
+<div class="ov hide" id="mWd" style="z-index:60">
+  <div class="sheet">
+    <h2>Why is this case being withdrawn?</h2>
+    <div class="meta">Previous Status and Remark will be filled based on your answer.</div>
+    <div class="checks" style="margin-top:14px">
+      <label><input type="radio" name="wdr" value="settled"> 🤝 Withdrawn after settlement</label>
+      <label><input type="radio" name="wdr" value="fresh"> 🏠 Dismissed due to fresh address</label>
+    </div>
+    <div id="wdWhoWrap" class="hide">
+      <label>Who approved the settlement?</label>
+      <input type="text" id="wdWho" placeholder="e.g. PANDEY SIR (optional)" autocapitalize="characters">
+    </div>
+    <div class="hint" id="wdPrev" style="margin-top:12px;line-height:2"></div>
+    <div class="err" id="wdErr"></div>
+    <div class="row2">
+      <button type="button" class="btn ghost" id="wdCancel">Cancel</button>
+      <button type="button" class="btn" id="wdOk">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- user modal -->
+<div class="ov hide" id="mUser">
+  <div class="sheet">
+    <h2 id="uTitle">New ID</h2>
+    <form id="fUser" autocomplete="off">
+      <label>Username (for login)</label>
+      <input type="text" id="uU" autocapitalize="none" spellcheck="false" placeholder="e.g. rahul.tis" required>
+      <label>Name</label>
+      <input type="text" id="uN" placeholder="Rahul Sharma">
+      <label id="uPL">Password</label>
+      <input type="text" id="uP" autocomplete="new-password" placeholder="min. 6 characters">
+      <label>Role</label>
+      <select id="uR"><option value="user">User (allotted courts only)</option><option value="viewer">Viewer (view only · all courts)</option><option value="admin">Admin (all courts + manage IDs)</option></select>
+      <div id="uCourtsWrap">
+        <label>Courts allotted</label>
+        <div class="checks" id="uCourts"></div>
+      </div>
+      <label class="sw"><input type="checkbox" id="uProc"> 📮 Prepares Summon / Warrant (Summon, BW, NBW, 82, 83 — for allotted courts)</label>
+      <label class="sw"><input type="checkbox" id="uA" checked> ID is active (untick to disable)</label>
+      <div class="err" id="uErr"></div>
+      <div class="row2">
+        <button type="button" class="btn red hide" id="uDel">Delete</button>
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn" id="uSave">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var S = { token:null, meta:null, date:null, data:null, court:'ALL', users:null, courts:[], busy:0, editing:null, editingUser:null };
+  var $ = function(id){ return document.getElementById(id); };
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  /* ---------- roz ka Hindi vichaar ---------- */
+  var QUOTES = [
+    'सत्यमेव जयते — सत्य की ही विजय होती है।',
+    'काल करे सो आज कर, आज करे सो अब। पल में परलय होएगी, बहुरि करेगा कब॥ — कबीर',
+    'योगः कर्मसु कौशलम् — कर्म में कुशलता ही योग है। — गीता',
+    'धीरे-धीरे रे मना, धीरे सब कुछ होय। माली सींचे सौ घड़ा, ऋतु आए फल होय॥ — कबीर',
+    'मन के हारे हार है, मन के जीते जीत। — कबीर',
+    'उद्यमेन हि सिध्यन्ति कार्याणि न मनोरथैः — मेहनत से ही काम सिद्ध होते हैं।',
+    'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन — कर्म पर ही तुम्हारा अधिकार है। — गीता',
+    'बूंद-बूंद से घड़ा भरता है — रोज़ का छोटा अपडेट, बड़ा नतीजा।',
+    'जहाँ चाह, वहाँ राह।',
+    'न्याय में देरी, न्याय से इनकार के बराबर है — हर तारीख़ पर पूरी तैयारी रखें।',
+    'हर फ़ाइल के पीछे एक भरोसा है — उसे समय पर निभाएँ।',
+    'आज का अपडेट, कल की राहत।',
+    'सही समय पर सही जानकारी, आधी जीत है।',
+    'अनुशासन ही सफलता की पहली सीढ़ी है।',
+    'हर पेंडिंग केस को आज एक कदम आगे बढ़ाएँ।',
+    'टीम साथ चले तो हर तारीख़ आसान हो जाती है।',
+    'ईमानदारी सबसे अच्छी नीति है।',
+    'समय सबसे कीमती पूँजी है — इसे सही काम में लगाएँ।',
+    'गलती मान लेना और सुधार लेना, यही असली समझदारी है।',
+    'धैर्य और लगन से हर मुक़दमा अपनी मंज़िल तक पहुँचता है।',
+    'सच की राह कठिन हो सकती है, पर उसकी मंज़िल पक्की होती है।',
+    'छोटा काम भी पूरे मन से करें — यही पहचान बनती है।',
+    'भरोसा एक दिन में नहीं, हर दिन के काम से बनता है।',
+    'आज की तैयारी ही कल की सफलता है।',
+    'कानून का सम्मान, व्यवस्था की पहचान।',
+    'हर नई तारीख़ एक नया मौका है।',
+    'साथ मिलकर काम करें, नतीजे खुद बोलेंगे।',
+    'जो समय पर पहुँचता है, वही आगे रहता है।',
+    'सबूत, समय और सच — यही हमारी ताक़त है।',
+    'शांत मन से लिया गया फ़ैसला सबसे मज़बूत होता है।',
+    'आज जितना हो सके, उतना पूरा करें — कल के लिए बोझ न छोड़ें।'
+  ];
+  var qIdx = -1;
+  function showQuote(i){
+    qIdx = (i + QUOTES.length) % QUOTES.length;
+    var t = $('qtxt'); if(!t) return;
+    t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+    t.textContent = QUOTES[qIdx];
+  }
+  function todaysQuote(){
+    var k = (S.meta && S.meta.today) || new Date().toISOString().slice(0,10), p = k.split('-').map(Number);
+    var day = Math.floor((Date.UTC(p[0],p[1]-1,p[2]) - Date.UTC(p[0],0,1)) / 86400000);
+    showQuote(day + p[0]);
+  }
+
+  /* ---------- status ke rang ---------- */
+  var ST_COLOR = { PSE:'#2457c5', CONSIDERATION:'#4f46e5', SUMMON:'#0f766e', BW:'#c2410c', NBW:'#b91c1c',
+    '82':'#9d174d', '83':'#7e22ce', CONTEST:'#15803d', FRESHADDRESS:'#a16207', FORWITHDRAW:'#be185d', WITHDRAWN:'#6b7280',
+    PO:'#57534e', SINEDIE:'#78716c', EXECUTED:'#64748b', CONVICTED:'#374151' };
+  function skey(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+  function stKind(s){
+    var k=skey(s); if(!k) return '';
+    if(k.indexOf('FORWITHDRAW')===0) return 'FORWITHDRAW';
+    if(k.indexOf('WITHDRAW')>=0) return 'WITHDRAWN';
+    if(k.indexOf('NBW')===0||k.indexOf('NONBAILABLE')===0) return 'NBW';
+    if(k.indexOf('BW')===0||k.indexOf('BAILABLE')===0) return 'BW';
+    if(k.indexOf('SUMMON')===0||k.indexOf('SAMMAN')===0) return 'SUMMON';
+    if(k.indexOf('PSE')===0) return 'PSE';
+    if(k.indexOf('CONSID')===0) return 'CONSIDERATION';
+    if(k.indexOf('CONTEST')===0) return 'CONTEST';
+    if(k.indexOf('FRESH')===0) return 'FRESHADDRESS';
+    if(k==='PO'||k.indexOf('PROCLAIMED')===0) return 'PO';
+    if(k.indexOf('SINEDIE')===0) return 'SINEDIE';
+    if(k.indexOf('EXECUTED')===0) return 'EXECUTED';
+    if(k.indexOf('CONVICT')===0) return 'CONVICTED';
+    if(k.indexOf('82')===0) return '82';
+    if(k.indexOf('83')===0) return '83';
+    return '';
+  }
+  var COURT_COLOR = { DWARKA:'#1d4ed8', TISHAZARI:'#7c3aed', FARIDABAD:'#059669' };
+  function courtColor(c){ var k=skey(c); for(var x in COURT_COLOR) if(k.indexOf(x)>=0) return COURT_COLOR[x]; return '#475569'; }
+  function stColor(s){ return ST_COLOR[stKind(s)] || '#475569'; }
+  function pill(s,ghost){ return s ? '<span class="pill'+(ghost?' ghost':'')+'" style="--c:'+stColor(s)+'">'+esc(s)+'</span>' : '<span style="color:var(--mut)">—</span>'; }
+  function isClosedSt(st){
+    var k=skey(st); if(!k || k.indexOf('FOR')===0) return false;
+    return (S.meta.closed||[]).some(function(c){ return k===c || (c.length>=6 && k.indexOf(c)===0); });
+  }
+  function isClosed(c){ return isClosedSt(val(c,'CURRENT STATUS')); }
+  function isPending(c){ return !c._done && c.key && c.key<=S.meta.today && !isClosed(c); }
+  function statusPicker(id, cur){
+    var st=S.meta.statuses||[], h='', on=false;
+    function btn(x){ var sel=skey(x.s)===skey(cur); if(sel) on=true;
+      return '<button type="button" data-st="'+esc(x.s)+'" class="'+(sel?'on':'')+'" style="--c:'+stColor(x.s)+'">'+
+        (x.step?'<small>'+x.step+'</small>':'<small>&nbsp;</small>')+esc(x.s)+'</button>'; }
+    h+='<div class="slabel">Stages (1 → 5)</div><div class="sgrid">'+st.filter(function(x){return x.step;}).map(btn).join('')+'</div>';
+    h+='<div class="slabel">Other</div><div class="sgrid">'+st.filter(function(x){return !x.step;}).map(btn).join('')+'</div>';
+    h+='<input type="text" id="'+id+'" value="'+esc(cur||'')+'" placeholder="Or type…" style="margin-top:8px">';
+    return h;
+  }
+  function bindPicker(root,id,onChange){
+    var inp=$(id);
+    root.querySelectorAll('[data-st]').forEach(function(b){
+      b.onclick=function(){ inp.value=b.getAttribute('data-st'); mark(); if(onChange) onChange(); };
+    });
+    function mark(){ root.querySelectorAll('[data-st]').forEach(function(b){ b.classList.toggle('on', skey(b.getAttribute('data-st'))===skey(inp.value)); }); }
+    inp.addEventListener('input', function(){ mark(); if(onChange) onChange(); });
+  }
+
+  /* ---------- storage (kuch browsers me band hota hai) ---------- */
+  function sGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function sSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+
+  /* ---------- helpers ---------- */
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function parts(k){ var p=String(k).split('-').map(Number); return {y:p[0],m:p[1],d:p[2]}; }
+  function addDays(k,n){ var p=parts(k); var d=new Date(Date.UTC(p.y,p.m-1,p.d+n)); return d.toISOString().slice(0,10); }
+  function dow(k){ var p=parts(k); return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay(); }
+  function nice(k){ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return k||'—'; var p=parts(k); return p.d+' '+MON[p.m-1]+' '+p.y; }
+  function sheetFmt(k){ if(!/^\d{4}-\d{2}-\d{2}$/.test(k||'')) return ''; var p=parts(k); return ('0'+p.d).slice(-2)+'-'+MON[p.m-1]+'-'+String(p.y).slice(2); }
+  function dateHint(inp){
+    var h=inp.parentNode.querySelector('.dhint[data-for="'+inp.id+'"]');
+    if(!h){ h=document.createElement('div'); h.className='hint dhint'; h.setAttribute('data-for',inp.id); inp.insertAdjacentElement('afterend',h); }
+    var f=sheetFmt(inp.value); h.innerHTML=f?'Will be saved as: <b>'+f+'</b>':'';
+  }
+  function bindDateHints(root){
+    root.querySelectorAll('input[type=date]').forEach(function(i){ if(i.id==='dPick') return; dateHint(i);
+      i.addEventListener('input',function(){dateHint(i);}); i.addEventListener('change',function(){dateHint(i);}); });
+  }
+  function shortD(k){ var p=parts(k); return p.d+' '+MON[p.m-1]; }
+  function rel(k){ var t=S.meta.today; if(k===t) return 'Today'; if(k===addDays(t,1)) return 'Tomorrow'; if(k===addDays(t,-1)) return 'Yesterday'; return DAYS[dow(k)]; }
+  function colIdx(t){ for(var i=0;i<S.meta.cols.length;i++) if(S.meta.cols[i].t===t) return i; return -1; }
+  function val(c,t){ var i=colIdx(t); return i<0?'':c.v[i]; }
+
+  function toast(msg,bad){ var t=$('toast'); t.textContent=msg; t.className='show'+(bad?' bad':''); clearTimeout(toast._t); toast._t=setTimeout(function(){t.className='';}, bad?5000:2600); }
+  function busy(on){ S.busy+=on?1:-1; $('load').classList.toggle('hide', S.busy<=0); }
+
+  /* App do jagah chalta hai:
+     1) Google Apps Script link (script.google.com)  -> google.script.run
+     2) Install hone wala app (PWA, apna link)        -> fetch(API_URL)  */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbx50hKlg9Yq43-indP_DC7171XkuGq4qwXr9BHOlOTQzuwt8-MGh2n4B25pjcG-0HbgEA/exec';
+  var IN_GAS = !!(window.google && google.script && google.script.run);
+  function api(action,args){
+    if(!IN_GAS) return apiFetch(action,args);
+    busy(true);
+    return new Promise(function(res,rej){
+      google.script.run
+        .withSuccessHandler(function(r){ busy(false);
+          if(r&&r.ok) return res(r.data);
+          if(r&&r.auth){ logoutLocal(); }
+          rej(new Error(r&&r.error?r.error:'Something went wrong, please try again.'));
+        })
+        .withFailureHandler(function(e){ busy(false); rej(new Error((e&&e.message)||'Internet / server error. Please try again.')); })
+        .capApi(action, S.token, args||{});
+    });
+  }
+  function apiFetch(action,args){
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL) && !/^http:\/\/localhost/.test(API_URL))
+      return Promise.reject(new Error('Setup pending: API_URL (Apps Script /exec link) is not set in index.html.'));
+    busy(true);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 90000);
+    return fetch(API_URL, {
+      method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},          // text/plain = no CORS preflight
+      body: JSON.stringify({action:action, token:S.token, args:args||{}}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error('Server error ('+r.status+'). Please try again.');
+      return r.json();
+    }).then(function(r){
+      clearTimeout(timer); busy(false);
+      if(r&&r.ok) return r.data;
+      if(r&&r.auth) logoutLocal();
+      throw new Error(r&&r.error?r.error:'Something went wrong, please try again.');
+    }, function(e){
+      clearTimeout(timer); busy(false);
+      if(e && e.name==='AbortError') throw new Error('Server is not responding. Check internet and try again.');
+      if(e && /Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw new Error('No internet, or the server cannot be reached.');
+      throw e;
+    });
+  }
+
+  function show(id){ ['vLogin','vSetup','vApp'].forEach(function(v){ $(v).classList.toggle('hide', v!==id); }); }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    S.token = sGet('cap_token');
+    if(S.token){
+      // login yaad hai: profile + aaj ke case ek hi request me
+      $('vLogin').classList.add('hide');
+      api('start',{}).then(function(r){ enterApp(r.meta, r.cases); })
+        .catch(function(e){
+          if(!S.token){ boot(); return; }                // login expire hua tha -> login page
+          show('vLogin');                                // internet nahi: login bacha rahe
+          $('lgErr').innerHTML=esc(e.message)+'<br><button class="link" onclick="location.reload()">↻ Retry</button>';
+        });
+      return;
+    }
+    api('status').then(function(st){
+      document.title = st.appName; $('lgTitle').textContent = st.appName; $('appTitle').textContent = st.appName;
+      show(st.needSetup ? 'vSetup' : 'vLogin');
+    }).catch(function(e){ show('vLogin'); $('lgErr').textContent=e.message; });
+  }
+
+  function enterApp(meta, first){
+    S.meta = meta; S.dc = {};
+    document.title = meta.appName; $('appTitle').textContent = meta.appName;
+    todaysQuote(); applyTheme(meta);
+    $('quote').onclick=function(){ showQuote(qIdx+1); };
+    $('who').innerHTML = esc(meta.user.name)+'<br>'+esc(meta.user.courts.join(', '));
+    $('tabUsers').classList.toggle('hide', meta.user.role!=='admin');
+    $('tabAdd').classList.toggle('hide', !meta.canAdd);
+    $('tabProc').classList.toggle('hide', !meta.canProc);
+    var viewer = meta.user.role==='viewer';
+    document.body.classList.toggle('viewer', viewer);
+    ['pending','reports'].forEach(function(t){ var b=document.querySelector('nav [data-tab="'+t+'"]'); if(b) b.classList.toggle('hide', viewer); });
+    if(viewer){ $('tabAdd').classList.add('hide'); $('tabProc').classList.add('hide'); $('tabUsers').classList.add('hide'); }
+    var rp=document.querySelector('[data-rep="process"]'); if(rp) rp.closest('.rcard').classList.toggle('hide', !meta.canProc);
+    show('vApp');
+    var saved = sGet('cap_date');
+    S.date = meta.today;
+    if(saved && saved.slice(11)===meta.today) S.date = saved.slice(0,10);   // aaj ke din chuni date yaad rakho
+    tab('cases');
+    if(first && first.date===S.date){ S.data=first; S.dc[S.date]=first; paintDate(); renderCases(); }
+    else loadCases();
+  }
+
+  function logoutLocal(){ S.token=null; S.meta=null; sSet('cap_token',null); closeModals(); show('vLogin'); }
+
+  /* ---------- login / setup ---------- */
+  $('fLogin').addEventListener('submit', function(ev){
+    ev.preventDefault(); $('lgErr').textContent='';
+    var b=$('lgBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+    api('login',{u:$('lgU').value, pw:$('lgP').value}).then(function(r){
+      S.token=r.token; sSet('cap_token',r.token); $('lgP').value=''; enterApp(r.meta);
+    }).catch(function(e){ $('lgErr').textContent=e.message; })
+      .then(function(){ b.disabled=false; b.textContent='Login'; });
+  });
+  $('toSetup').onclick=function(){ show('vSetup'); };
+  $('toLogin').onclick=function(){ show('vLogin'); };
+  $('fSetup').addEventListener('submit', function(ev){
+    ev.preventDefault(); $('suErr').textContent='';
+    api('setup',{code:$('suC').value,u:$('suU').value,name:$('suN').value,pw:$('suP').value}).then(function(){
+      $('lgU').value=$('suU').value; $('suP').value=''; $('suC').value='';
+      show('vLogin'); toast('Admin created ✅  Now sign in');
+    }).catch(function(e){ $('suErr').textContent=e.message; });
+  });
+  $('btnOut').onclick=function(){ api('logout').catch(function(){}); logoutLocal(); };
+
+  /* ---------- tabs ---------- */
+  function tab(name){
+    document.body.classList.remove('menu');
+    var tb=document.querySelector('nav [data-tab="'+name+'"]'); if(tb && $('ptitle')) $('ptitle').textContent=tb.textContent;
+    $('pCal').classList.toggle('hide', name!=='cal');
+    if(name==='cal') loadCal();
+    document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===name); });
+    $('pCases').classList.toggle('hide', name!=='cases');
+    $('pSearch').classList.toggle('hide', name!=='search');
+    $('pUsers').classList.toggle('hide', name!=='users');
+    $('pPending').classList.toggle('hide', name!=='pending');
+    $('pAdd').classList.toggle('hide', name!=='add');
+    $('pReports').classList.toggle('hide', name!=='reports');
+    $('pProc').classList.toggle('hide', name!=='proc');
+    if(name==='proc') loadProc();
+    if(name==='reports') openReports();
+    if(name==='users') loadUsers();
+    if(name==='pending') loadPending();
+    if(name==='add') openAdd();
+    if(name==='cases' && S.dirty){ S.dirty=false; loadCases(); }
+    if(name==='search' && !S.noFocus) setTimeout(function(){ $('sQ').focus(); },50);
+  }
+  document.querySelectorAll('nav button[data-tab]').forEach(function(b){ b.onclick=function(){ tab(b.getAttribute('data-tab')); }; });
+
+  /* ---------- cases ---------- */
+  function setDate(k){ S.date=k; sSet('cap_date', k+'|'+S.meta.today); loadCases(); }
+  $('dPrev').onclick=function(){ setDate(addDays(S.date,-1)); };
+  $('dNext').onclick=function(){ setDate(addDays(S.date,1)); };
+  $('dPick').onchange=function(){ if(this.value) setDate(this.value); };
+  $('btnRefresh').onclick=function(){ loadCases(true); };
+
+  function paintDate(){
+    $('dBig').textContent = nice(S.date);
+    $('dSmall').textContent = rel(S.date) + (S.date!==S.meta.today ? ' · tap "Today" below to go back' : '');
+    $('dPick').value = S.date;
+  }
+
+  function loadCases(fresh){
+    paintDate();
+    var want=S.date;
+    S.dc = S.dc || {};
+    if(fresh) S.dc = {};
+    if(S.dc[want]){ S.data=S.dc[want]; renderCases(); }          // pehle se dekhi date: turant dikhao
+    else $('caseList').innerHTML = '<div class="empty">Loading…</div>';
+    api('cases',{date:want, fresh:!!fresh}).then(function(d){
+      S.dc[d.date]=d;
+      if(want!==S.date) return;
+      S.data=d; S.meta.today=d.today; paintDate(); renderCases();
+      if(fresh) toast('Fresh data loaded from sheet ✅');
+    }).catch(function(e){ if(!S.dc[want]) $('caseList').innerHTML='<div class="empty"><div class="ic">⚠️</div>'+esc(e.message)+'</div>'; else toast(e.message,true); });
+  }
+
+  function fmtN(n){ return Number(n).toLocaleString('en-IN'); }
+  function renderDash(){
+    var sm=(S.data&&S.data.summary)||[];
+    if(!sm.length){ $('dash').innerHTML=''; return; }
+    var tot=0, tp=0; sm.forEach(function(x){ tot+=x.run; tp+=x.pend; });
+    var h=sm.map(function(x){
+      return '<button class="t" style="--cc:'+courtColor(x.c)+'" data-dc="'+esc(x.c)+'"><div class="nm">'+esc(x.c.replace(/ COURT$/,''))+'</div>'+
+        '<div class="n">'+fmtN(x.run)+'</div><div class="l">running cases</div>'+
+        (x.pend?'<span class="p">⏳ '+fmtN(x.pend)+' pending</span>':'<span class="p">✓ nothing pending</span>')+'</button>';
+    }).join('');
+    if(sm.length>1) h+='<button class="t all" data-dc="ALL"><div class="nm">ALL COURTS</div><div class="n">'+fmtN(tot)+'</div><div class="l">running</div><span class="p">⏳ '+fmtN(tp)+' pending</span></button>';
+    $('dash').innerHTML=h; $('dash').style.setProperty('--n', Math.min(sm.length,4));
+    $('dash').querySelectorAll('[data-dc]').forEach(function(b){ b.onclick=function(){
+      var c=b.getAttribute('data-dc'); tab('pending'); S.pCourtWant=c; };
+    });
+  }
+  function renderSide(){
+    var sm=(S.data&&S.data.summary)||[];
+    var h=sm.length?'<div class="sidetitle">📊 CURRENT STATUS — COURT-WISE</div>':'';
+    sm.forEach(function(x){
+      var cc=courtColor(x.c), open=x.st.filter(function(r){return !r.closed;}), cl=x.st.filter(function(r){return r.closed;});
+      var max=Math.max.apply(null,[1].concat(open.map(function(r){return r.n;})));
+      var row=function(r,isCl){ return '<button class="srow'+(isCl?' cl':'')+'" data-sc="'+esc(x.c)+'" data-ss="'+esc(r.s)+'" style="--c:'+stColor(r.s)+'">'+
+        pill(r.s)+'<span class="bar"><i style="width:'+Math.max(3,Math.round(r.n/max*100))+'%"></i></span><b>'+fmtN(r.n)+'</b></button>'; };
+      h+='<div class="sc" style="--cc:'+cc+'"><h3><span>⚖️ '+esc(x.c)+'</span><small>'+fmtN(x.run)+' running</small></h3><div class="rows">'+
+        open.map(function(r){return row(r,false);}).join('')+
+        (cl.length?'<div class="sgap">Closed cases ('+fmtN(x.closed)+')</div>'+cl.map(function(r){return row(r,true);}).join(''):'')+
+        '</div></div>';
+    });
+    $('side').innerHTML=h; $('sideM').innerHTML=h;
+    [$('side'),$('sideM')].forEach(function(root){
+      root.querySelectorAll('[data-ss]').forEach(function(b){ b.onclick=function(){ openStatus(b.getAttribute('data-sc'), b.getAttribute('data-ss')); }; });
+    });
+  }
+  function openStatus(court, st){
+    S.noFocus=true; tab('search'); S.noFocus=false;
+    $('sSum').textContent='Loading…'; $('sList').innerHTML='';
+    api('byStatus',{court:court, st:st}).then(function(r){
+      S.search=r.cases; S.searchTotal=r.total; renderSearch();
+      $('sSum').innerHTML=esc(court.replace(/ COURT$/,''))+' · '+pill(st)+' · '+fmtN(r.total)+' cases'+(r.total>r.cases.length?' (first '+r.cases.length+')':'');
+    }).catch(function(e){ $('sSum').textContent=e.message; });
+  }
+  function renderCases(){
+    var d=S.data;
+    renderDash(); renderSide();
+    // upcoming chips
+    var h='';
+    if(S.date!==d.today) h+='<button class="chip" data-d="'+d.today+'">⟲ <b>Today</b></button>';
+    d.upcoming.forEach(function(u){ h+='<button class="chip'+(u.d===S.date?' on':'')+'" data-d="'+u.d+'">'+esc(rel(u.d)==='Today'||rel(u.d)==='Tomorrow'?rel(u.d):shortD(u.d))+' · <b>'+u.n+'</b></button>'; });
+    $('upChips').innerHTML=h;
+    $('upChips').querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){ setDate(b.getAttribute('data-d')); }; });
+
+    // court chips
+    var courts={}; d.cases.forEach(function(c){ courts[c.court]=(courts[c.court]||0)+1; });
+    var names=Object.keys(courts);
+    if(S.court!=='ALL' && !courts[S.court]) S.court='ALL';
+    if(names.length>1){
+      var ch='<button class="chip'+(S.court==='ALL'?' on':'')+'" data-c="ALL">All · <b>'+d.cases.length+'</b></button>';
+      names.forEach(function(n){ ch+='<button class="chip court'+(S.court===n?' on':'')+'" style="--cc:'+courtColor(n)+'" data-c="'+esc(n)+'"><span class="cdot"></span>'+esc(n.replace(/ COURT$/,''))+' · <b>'+courts[n]+'</b></button>'; });
+      $('courtChips').innerHTML=ch;
+      $('courtChips').querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ S.court=b.getAttribute('data-c'); renderCases(); }; });
+    } else $('courtChips').innerHTML='';
+
+    var list=d.cases.filter(function(c){ return S.court==='ALL'||c.court===S.court; });
+    var doneN=list.filter(function(c){ return c._done; }).length;
+    var pendN=list.filter(isPending).length;
+    $('sumTxt').textContent = list.length ? (list.length+' cases'+(pendN?' · '+pendN+' pending':'')+(doneN?' · '+doneN+' updated':'')) : '';
+    if(!list.length){
+      $('caseList').innerHTML='<div class="empty"><div class="ic">📭</div>'+esc(nice(S.date))+': no cases in your courts.'+
+        (d.upcoming.length?'<br><br>Pick an upcoming date above.':'')+'</div>';
+      return;
+    }
+    $('caseList').innerHTML = renderList(list, true);
+    bindCards($('caseList'), list);
+  }
+
+  function renderList(list, groupCourt){
+    var h='', lastCourt=null, lastJudge=null;
+    list.forEach(function(c,i){
+      if(groupCourt && c.court!==lastCourt){
+        var n=list.filter(function(z){return z.court===c.court;}).length;
+        h+='<div class="court-h" style="--cc:'+courtColor(c.court)+'"><span>⚖️ '+esc(c.court)+'</span><span class="cnt">'+n+' cases</span></div>'; lastCourt=c.court; lastJudge=null;
+      }
+      if(groupCourt && c.judge!==lastJudge && !(S.meta&&S.meta.user.role==='viewer')){ h+='<div class="grp">'+esc(c.judge||'No judge name')+'</div>'; lastJudge=c.judge; }
+      h+=cardHtml(c,i,!groupCourt);
+    });
+    return h;
+  }
+
+  function viewerCard(c){
+    var f=function(label,t,cls){ var v=val(c,t); return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
+    var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS');
+    return '<div class="card" style="--cc:'+courtColor(c.court)+'"><div class="ctop"></div>'+
+      '<div class="top"><div><div class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="bn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+
+      '<span class="tag court">'+esc(c.court.replace(/ COURT$/,''))+'</span></div>'+
+      '<div class="kv">'+f('File no','FILE NO')+f('Father name','FATHER NAME')+f('AR / Advocate','AR/ADVOCATE')+f('Court','COURT NAME')+
+      '<div class="wide"><span>Status (previous → current)</span>'+(prev?pill(prev,true)+'<span class="arrow">→</span>':'')+pill(cur)+'</div>'+
+      f('Previous date','PREVIOUS DATE')+f('Next date','NEXT DATE','hl')+'</div></div>';
+  }
+  function cardHtml(c,i,showDate){
+    if(S.meta && S.meta.user.role==='viewer') return viewerCard(c);
+    var f=function(label,t,cls){ var v=val(c,t); return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
+    var tag = c._done ? '<span class="tag ok">✓ Updated</span>'
+      : isClosed(c) ? '<span class="tag closed">Closed: '+esc(val(c,'CURRENT STATUS'))+'</span>'
+      : isPending(c) ? '<span class="tag pend">⏳ Pending</span>'
+      : '<span class="tag court">'+esc(c.court.replace(/ COURT$/,''))+'</span>';
+    var moved = c._done && c.key && c.key!==S.date && !showDate;
+    var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS');
+    return '<div class="card'+(c._done?' done':'')+'" style="--cc:'+courtColor(c.court)+'">'+'<div class="ctop"></div>'+
+      '<div class="top"><div><div class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="bn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+tag+'</div>'+
+      '<div class="kv">'+
+        f('File no','FILE NO')+ f('AR / Advocate','AR/ADVOCATE')+
+        (showDate? f('Judge','JUDGE NAME') : f('Judge code','JUDGE CODE'))+ f('Previous date','PREVIOUS DATE')+
+        '<div class="wide"><span>Status</span>'+(prev?pill(prev,true)+'<span class="arrow">→</span>':'')+pill(cur)+'</div>'+
+        f('Remark','STATUS REMARK','wide')+
+        f('Next date','NEXT DATE', moved?'wide hl':'')+
+        (showDate? f('Court','COURT NAME') : '')+
+      '</div>'+
+      '<div class="act">'+(c.lu?'<span class="lu">✍️ Last update: <b>'+esc(c.lu)+'</b></span>':'<span class="lu muted">Not updated via app yet</span>')+
+        '<button class="btn sm" data-edit="'+i+'">✏️ Update</button></div>'+
+    '</div>';
+  }
+
+  function bindCards(root,list){
+    root.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ openEdit(list[+b.getAttribute('data-edit')]); }; });
+  }
+
+  /* ---------- edit ---------- */
+  function openEdit(c){
+    S.editing=c;
+    $('eTitle').textContent='CC '+(val(c,'CC NO')||'—')+' · '+(val(c,'BORROWER NAME')||'');
+    $('eMeta').textContent=[c.court, c.judge, 'Sheet row '+c.r].filter(Boolean).join(' · ');
+    var h='';
+    S.meta.cols.forEach(function(col,i){
+      if(!col.e) return;
+      var id='ef'+i, cur=c.e[i];
+      h+='<label for="'+id+'">'+esc(col.t)+'</label>';
+      if(col.d){
+        h+='<input type="date" id="'+id+'" value="'+(/^\d{4}-\d{2}-\d{2}$/.test(cur)?cur:'')+'">';
+        h+='<div class="quick">'+[7,14,21,30].map(function(n){return '<button type="button" data-q="'+id+'" data-n="'+n+'">+'+n+' days</button>';}).join('')+'<button type="button" data-q="'+id+'" data-n="x">Clear</button></div>';
+        if(cur && !/^\d{4}-\d{2}-\d{2}$/.test(cur)) h+='<div class="old">Currently in sheet: '+esc(cur)+'</div>';
+      } else if(col.t==='STATUS REMARK'){
+        h+='<div class="quick" id="remQ"></div><textarea id="'+id+'" style="margin-top:6px" placeholder="For contest: notice frame, cross examination, DE…">'+esc(cur)+'</textarea>';
+        h+='<div class="hint">Leave blank to keep it blank. The app never touches Previous Status Remark.</div>';
+      } else if(col.t==='CURRENT STATUS'){
+        h+=statusPicker(id,cur)+'<div class="hint" id="shiftHint"></div>';
+      } else {
+        h+='<input type="text" id="'+id+'" list="dl'+i+'" value="'+esc(cur)+'">';
+        if(col.t==='CURRENT STATUS' && S.data && S.data.statuses){
+          h+='<datalist id="dl'+i+'">'+S.data.statuses.map(function(s){return '<option value="'+esc(s)+'">';}).join('')+'</datalist>';
+        }
+      }
+    });
+    $('eFields').innerHTML=h; $('eErr').textContent='';
+    var sci=colIdx('CURRENT STATUS');
+    if(sci>=0 && $('ef'+sci)){
+      var hearing = !c.key || c.key<=S.meta.today;
+      var upd=function(){
+        var nv=$('ef'+sci).value.trim(), old=c.e[sci];
+        var hnt=$('shiftHint'); if(!hnt) return;
+        if(nv && stKind(nv)==='WITHDRAWN' && stKind(old)!=='WITHDRAWN'){
+          hnt.innerHTML = wdAuto(c) ? 'SETTLED → FOR WITHDRAW case: Previous status stays '+pill('SETTLED',true)+', current becomes '+pill('WITHDRAWAL')+'.'
+            : 'On Save you will be asked: withdrawn after settlement, or dismissed due to fresh address.';
+          return;
+        }
+        if(!nv || skey(nv)===skey(old)) hnt.innerHTML='Same status: previous and current stay unchanged.';
+        else if(hearing && old) hnt.innerHTML='On save: Previous status → '+pill(old,true)+' &nbsp; Current → '+pill(nv);
+        else if(!hearing) hnt.innerHTML='This case date is in the future, so only the current status changes (not previous).';
+        else hnt.innerHTML='';
+      };
+      bindPicker($('eFields'),'ef'+sci,upd); upd();
+    }
+    $('eFields').querySelectorAll('[data-q]').forEach(function(b){
+      b.onclick=function(){
+        var inp=$(b.getAttribute('data-q')), n=b.getAttribute('data-n');
+        if(n==='x'){ inp.value=''; return; }
+        var base = /^\d{4}-\d{2}-\d{2}$/.test(S.editing.key) && S.editing.key>=S.meta.today ? S.editing.key : S.meta.today;
+        var k=addDays(base,+n); if(dow(k)===0) k=addDays(k,1);   // Sunday ho to Monday
+        inp.value=k; dateHint(inp);
+      };
+    });
+    bindDateHints($('eFields'));
+    var rci=colIdx('STATUS REMARK'); if($('remQ') && rci>=0) remarkButtons($('remQ'), $('ef'+rci));
+    $('mEdit').classList.remove('hide');
+  }
+
+  $('fEdit').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var c=S.editing, changes={}, orig={}, n=0;
+    S.meta.cols.forEach(function(col,i){
+      if(!col.e) return;
+      var el=$('ef'+i); if(!el) return;
+      var nv=el.value.trim(), cur=c.e[i];
+      if(col.d && !nv && cur && !/^\d{4}-\d{2}-\d{2}$/.test(cur)) return;   // text date ko chhua nahi
+      if(nv!==cur){ changes[col.t]=nv; orig[col.t]=cur; n++; }
+    });
+    if(!n){ closeModals(); toast('Nothing changed'); return; }
+    var go=function(extra){
+    var b=$('eSave'); b.disabled=true; b.innerHTML='<span class="spin"></span> Save…';
+    api('update',Object.assign({r:c.r, fp:c.fp, changes:changes, orig:orig}, extra||{})).then(function(res){
+      var nc=res.case;
+      if(res.needReason){ askWithdraw(go); return; }
+      if(res.conflict){ replaceCase(c,nc,false); openEdit(findCase(nc)||nc); $('eErr').textContent=res.msg; return; }
+      replaceCase(c,nc,true); closeModals();
+      toast('Saved to sheet ✅');
+    }).catch(function(e){ $('eErr').textContent=e.message; })
+      .then(function(){ b.disabled=false; b.textContent='Save'; });
+    };
+    // WITHDRAWAL chuna? (SETTLED + FOR WITHDRAW wale case ko chhod ke) -> pehle kaaran poochho
+    var newSt=changes['CURRENT STATUS'];
+    if(newSt!==undefined && stKind(newSt)==='WITHDRAWN' && stKind(newSt)!==stKind(val(c,'CURRENT STATUS')) && !wdAuto(c)) askWithdraw(go);
+    else go();
+  });
+
+  /* ---------- WITHDRAWAL ka kaaran ---------- */
+  function wdAuto(c){ return stKind(val(c,'CURRENT STATUS'))==='FORWITHDRAW' && skey(val(c,'PREVIOUS STATUS'))==='SETTLED'; }
+  function askWithdraw(go){
+    $('wdErr').textContent=''; $('wdWho').value='';
+    document.querySelectorAll('[name=wdr]').forEach(function(r){ r.checked=false; });
+    $('wdWhoWrap').classList.add('hide'); $('wdPrev').innerHTML='';
+    $('mWd').classList.remove('hide');
+    S.wdGo=go;
+  }
+  function wdPreview(){
+    var r=(document.querySelector('[name=wdr]:checked')||{}).value, who=$('wdWho').value.trim().toUpperCase();
+    $('wdWhoWrap').classList.toggle('hide', r!=='settled');
+    if(!r){ $('wdPrev').innerHTML=''; return; }
+    var t = r==='fresh'?'FRESH ADDRESS':'SETTLED', z = r==='fresh'?'DISMISS':(who?'CONFIRMATION BY '+who:'(unchanged)');
+    $('wdPrev').innerHTML='Will be saved: Previous → '+pill(t,true)+' &nbsp; Current → '+pill('WITHDRAWAL')+' &nbsp; Remark → <b>'+esc(z)+'</b>';
+  }
+  document.querySelectorAll('[name=wdr]').forEach(function(r){ r.onchange=wdPreview; });
+  $('wdWho').addEventListener('input', wdPreview);
+  $('wdOk').onclick=function(){
+    var r=(document.querySelector('[name=wdr]:checked')||{}).value;
+    if(!r){ $('wdErr').textContent='Please choose a reason.'; return; }
+    $('mWd').classList.add('hide');
+    S.wdGo({wreason:r, approver:r==='settled'?$('wdWho').value.trim():''});
+  };
+  $('wdCancel').onclick=function(){ $('mWd').classList.add('hide'); };
+
+  function findCase(nc){
+    var all=[].concat(S.data?S.data.cases:[], S.search||[], S.pend?S.pend.cases:[]);
+    for(var i=0;i<all.length;i++) if(all[i].r===nc.r && all[i].fp===nc.fp) return all[i];
+    return null;
+  }
+  function replaceCase(old,nc,done){
+    S.dirty=true; S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
+    [S.data&&S.data.cases, S.search, S.pend&&S.pend.cases].forEach(function(arr){
+      if(!arr) return;
+      for(var i=0;i<arr.length;i++) if(arr[i].r===old.r && arr[i].fp===old.fp){ nc._done = done || arr[i]._done; arr[i]=nc; }
+    });
+    if(S.data) renderCases();
+    if(S.search) renderSearch();
+    if(S.pend && !$('pPending').classList.contains('hide')) renderPending();
+  }
+
+  /* ---------- search ---------- */
+  $('fSearch').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var q=$('sQ').value.trim();
+    if(q.length<2){ toast('Type at least 2 characters',true); return; }
+    $('sList').innerHTML='<div class="empty">Searching…</div>';
+    api('search',{q:q}).then(function(r){
+      S.search=r.cases; S.searchTotal=r.total; renderSearch();
+    }).catch(function(e){ $('sList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  });
+  function renderSearch(){
+    var l=S.search||[];
+    $('sSum').textContent = l.length ? (S.searchTotal+' found'+(S.searchTotal>l.length?' (showing first '+l.length+')':'')) : 'Nothing found.';
+    $('sList').innerHTML = l.map(function(c,i){ return cardHtml(c,i,true); }).join('');
+    bindCards($('sList'), l);
+  }
+
+  /* ---------- pending ---------- */
+  $('btnPendRefresh').onclick=function(){ loadPending(true); };
+  function loadPending(fresh){
+    if(!S.pend) $('pnList').innerHTML='<div class="empty">Loading…</div>';
+    if(fresh) S.dc={};
+    api('pending',{fresh:!!fresh}).then(function(d){ S.pend=d; S.pAdv=null; S.pCourt=S.pCourtWant||'ALL'; S.pCourtWant=null; renderPending(); })
+      .catch(function(e){ $('pnList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function daysAgo(k){ var t=parts(S.meta.today), p=parts(k); return Math.round((Date.UTC(t.y,t.m-1,t.d)-Date.UTC(p.y,p.m-1,p.d))/86400000); }
+  function renderPending(){
+    var d=S.pend, all=d.cases.filter(isPending);
+    $('pnTotal').textContent=all.length;
+    var tN=all.filter(function(c){return c.key===S.meta.today;}).length;
+    $('pnToday').textContent=tN; $('pnOld').textContent=all.length-tN;
+    // advocate chips (live count)
+    var cnt={}; all.forEach(function(c){ var a=val(c,'AR/ADVOCATE')||'(no AR/Advocate)'; cnt[a]=(cnt[a]||0)+1; });
+    var names=Object.keys(cnt).sort(function(p,q){return cnt[q]-cnt[p]||p.localeCompare(q);});
+    if(S.pAdv && !cnt[S.pAdv]) S.pAdv=null;
+    $('pnAdv').innerHTML='<button class="chip'+(!S.pAdv?' on':'')+'" data-a="">All · <b>'+all.length+'</b></button>'+
+      names.map(function(n){ return '<button class="chip'+(S.pAdv===n?' on':'')+'" data-a="'+esc(n)+'">'+esc(n)+' · <b>'+cnt[n]+'</b></button>'; }).join('');
+    $('pnAdv').querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ S.pAdv=b.getAttribute('data-a')||null; renderPending(); }; });
+    var courts={}; all.forEach(function(c){ courts[c.court]=(courts[c.court]||0)+1; });
+    var cn=Object.keys(courts);
+    $('pnCourt').innerHTML = cn.length>1 ? ['ALL'].concat(cn).map(function(n){
+      return '<button class="chip'+(n==='ALL'?'':' court')+((S.pCourt||'ALL')===n?' on':'')+'" style="--cc:'+courtColor(n)+'" data-c="'+esc(n)+'">'+(n==='ALL'?'All courts':'<span class="cdot"></span>'+esc(n.replace(/ COURT$/,''))+' · <b>'+courts[n]+'</b>')+'</button>'; }).join('') : '';
+    $('pnCourt').querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ S.pCourt=b.getAttribute('data-c'); renderPending(); }; });
+
+    var list=all.filter(function(c){ return (!S.pAdv || (val(c,'AR/ADVOCATE')||'(no AR/Advocate)')===S.pAdv) && (!S.pCourt||S.pCourt==='ALL'||c.court===S.pCourt); });
+    if(!list.length){ $('pnList').innerHTML='<div class="empty"><div class="ic">🎉</div>No pending cases!</div>'; return; }
+    var h='', last=null;
+    list.forEach(function(c,i){
+      if(c.key!==last){ var n=list.filter(function(z){return z.key===c.key;}).length, ago=daysAgo(c.key);
+        h+='<div class="datehead">'+esc(nice(c.key))+' · '+n+' cases<span>'+(ago===0?'Today':'pending '+ago+' days')+'</span></div>'; last=c.key; }
+      h+=cardHtml(c,i,true);
+    });
+    if(d.total>d.cases.length) h+='<div class="hint" style="text-align:center">Showing first '+d.cases.length+' (total '+d.total+').</div>';
+    $('pnList').innerHTML=h; bindCards($('pnList'), list);
+  }
+
+  /* ---------- naya case ---------- */
+  function openAdd(){
+    var sel=$('aCourt'), keep=sel.value;
+    sel.innerHTML=(S.meta.courts||[]).map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
+    if(keep) sel.value=keep;
+    if(!$('aNext').value) $('aNext').value=addDays(S.meta.today,1);
+    paintCourtSel();
+    if(!S.addHints){ S.addHints=true; bindDateHints($('fAdd')); } else { dateHint($('aNext')); dateHint($('aPrev')); }
+    if(!$('aStatus').innerHTML){ $('aStatus').innerHTML=statusPicker('aSt','PSE'); bindPicker($('aStatus'),'aSt'); remarkButtons($('aRemQ'),$('aRemark')); }
+    if(!S.form){
+      api('formData',{}).then(function(f){ S.form=f;
+        $('dlAdv').innerHTML=f.advocates.map(function(a){return '<option value="'+esc(a)+'">';}).join('');
+        fillJudges(); }).catch(function(){});
+    } else fillJudges();
+  }
+  function fillJudges(){
+    var js=(S.form&&S.form.judges[$('aCourt').value])||[], keep=$('aJudge').value;
+    $('aJudge').innerHTML='<option value="">— select judge ('+js.length+') —</option>'+
+      js.map(function(j){return '<option value="'+esc(j.c)+'">'+esc((j.n||'(no name)')+'  ·  '+j.c)+'</option>';}).join('');
+    if(keep && js.some(function(j){return j.c===keep;})) $('aJudge').value=keep;
+  }
+  function remarkButtons(root, ta){
+    root.innerHTML=(S.meta.remarks||[]).map(function(r){ return '<button type="button" data-rm="'+esc(r)+'">'+esc(r)+'</button>'; }).join('');
+    root.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ ta.value=b.getAttribute('data-rm'); ta.dispatchEvent(new Event('input')); }; });
+  }
+  function paintCourtSel(){ var c=courtColor($('aCourt').value); $('aCourt').style.borderColor=c; $('aCourt').style.color=c; $('aCourt').style.fontWeight='700'; }
+  $('aCourt').onchange=function(){ fillJudges(); paintCourtSel(); };
+  $('aJudge').addEventListener('change', function(){ if(this.value) $('aJCode').value=this.value; });
+  function saveAdd(force){
+    $('aErr').textContent='';
+    var fields={ 'COURT NAME':$('aCourt').value, 'CC NO':$('aCC').value, 'FILE NO':$('aFile').value,
+      'BORROWER NAME':$('aBorrower').value, 'FATHER NAME':$('aFather').value, 'AR/ADVOCATE':$('aAdv').value,
+      'JUDGE CODE':$('aJCode').value, 'CURRENT STATUS':$('aSt').value, 'STATUS REMARK':$('aRemark').value,
+      'PREVIOUS DATE':$('aPrev').value, 'NEXT DATE':$('aNext').value, 'FILLING DATE':$('aFiling').value };
+    var b=$('aSave'); b.disabled=true; b.innerHTML='<span class="spin"></span> Adding…';
+    api('addCase',{fields:fields, force:!!force}).then(function(r){
+      if(r.duplicate){ if(confirm(r.msg)) return saveAdd(true); return; }
+      toast('Case added ✅ (sheet row '+r.row+')');
+      S.dirty=true; S.form=null; S.dc={};
+      ['aCC','aFile','aBorrower','aFather','aRemark','aPrev','aFiling'].forEach(function(id){ $(id).value=''; });
+      $('aCC').focus();
+    }).catch(function(e){ $('aErr').textContent=e.message; })
+      .then(function(){ b.disabled=false; b.textContent='➕ Add case to sheet'; });
+  }
+  $('fAdd').addEventListener('submit', function(ev){ ev.preventDefault(); saveAdd(false); });
+
+  /* ---------- menu + theme ---------- */
+  $('btnMenu').onclick=function(){ document.body.classList.toggle('menu'); };
+  $('btnHome').onclick=function(){ S.date=S.meta.today; tab('cases'); loadCases(); window.scrollTo({top:0,behavior:'smooth'}); };
+  $('navBg').onclick=function(){ document.body.classList.remove('menu'); };
+  function applyTheme(meta){
+    var u=meta.user, cs=(u.role==='admin')?[]:(u.courts||[]);
+    var cols=cs.map(courtColor).filter(function(c,i,a){ return a.indexOf(c)===i; });
+    var b=document.body;
+    if(cols.length===1 && cols[0]!=='#475569'){
+      var c=cols[0];
+      b.classList.add('themed');
+      b.style.setProperty('--th', c);
+      b.style.setProperty('--th1', 'color-mix(in srgb,'+c+' 55%,#000)');
+      b.style.setProperty('--th2', 'color-mix(in srgb,'+c+' 70%,#fff)');
+    } else {
+      b.classList.remove('themed'); ['--th','--th1','--th2'].forEach(function(v){ b.style.removeProperty(v); });
+    }
+    $('dName').textContent=u.name; $('dCourt').textContent=(u.courts||[]).join(', ');
+  }
+
+  /* ---------- calendar ---------- */
+  var WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('calPrev').onclick=function(){ S.calM=shiftMonth(S.calM,-1); loadCal(); };
+  $('calNext').onclick=function(){ S.calM=shiftMonth(S.calM,1); loadCal(); };
+  $('calToday').onclick=function(){ S.calM=S.meta.today.slice(0,7); loadCal(); };
+  function shiftMonth(m,n){ var p=m.split('-').map(Number), d=new Date(Date.UTC(p[0],p[1]-1+n,1)); return d.toISOString().slice(0,7); }
+  function loadCal(){
+    S.calM=S.calM||S.meta.today.slice(0,7);
+    var p=S.calM.split('-').map(Number); $('calMonth').textContent=MONF[p[1]-1]+' '+p[0];
+    if(!S.calD||S.calD.month!==S.calM) $('calGrid').innerHTML='<div class="empty" style="grid-column:1/-1">Loading…</div>';
+    var want=S.calM;
+    api('calendar',{month:want}).then(function(d){ if(want!==S.calM) return; S.calD=d; renderCal(); })
+      .catch(function(e){ $('calGrid').innerHTML='<div class="empty" style="grid-column:1/-1">'+esc(e.message)+'</div>'; });
+  }
+  function renderCal(){
+    var d=S.calD, p=d.month.split('-').map(Number);
+    var first=new Date(Date.UTC(p[0],p[1]-1,1)), nd=new Date(Date.UTC(p[0],p[1],0)).getUTCDate();
+    var lead=(first.getUTCDay()+6)%7, h=WD.map(function(w,i){ return '<div class="wd'+(i===6?' sun':'')+'">'+w+'</div>'; }).join('');
+    for(var i=0;i<lead;i++) h+='<div class="cday out"></div>';
+    var tot=0, days=0;
+    for(var dd=1; dd<=nd; dd++){
+      var k=d.month+'-'+('0'+dd).slice(-2), x=d.days[k], sun=(lead+dd-1)%7===6;
+      if(x){ tot+=x.t; days++; }
+      h+='<button class="cday'+(sun?' sun':'')+(k===d.today?' today':'')+(x?'':' none')+'" data-day="'+k+'">'+
+        '<span class="dn">'+dd+'</span>'+(x?'<span class="tot">'+x.t+'</span>':'')+
+        (x&&x.p&&k<=d.today?'<span class="pend" title="Pending">⏳'+x.p+'</span>':'')+
+        ((d.holidays||{})[k]?'<span class="hol'+(d.holidays[k].every(function(h){return h.o;})?' obs':'')+'" title="'+esc(d.holidays[k].map(function(h){return h.n;}).join(', '))+'">🎉<span class="ht"> '+esc(d.holidays[k][0].n)+'</span></span>':'')+
+        (x?'<span class="cs">'+Object.keys(x.c).map(function(c){ return '<span style="--cc:'+courtColor(c)+'">'+esc(c.replace(/ COURT$/,'').slice(0,3))+' '+x.c[c]+'</span>'; }).join('')+'</span>':'')+
+        '</button>';
+    }
+    $('calGrid').innerHTML=h;
+    var hk=Object.keys(d.holidays||{}).sort();
+    $('calInfo').innerHTML=esc(tot+' running cases on '+days+' days this month. Tap a date to open its cases.')+
+      (hk.length?'<div class="hlist"><b>🎉 Festivals / holidays this month</b>'+hk.map(function(k){ return '<div class="'+(d.holidays[k].every(function(h){return h.o;})?'obs':'')+'"><span>'+esc(sheetFmt(k))+'</span> '+esc(d.holidays[k].map(function(h){return h.n;}).join(', '))+'</div>'; }).join('')+'</div>':'');
+    $('calGrid').querySelectorAll('[data-day]').forEach(function(b){ b.onclick=function(){ tab('cases'); setDate(b.getAttribute('data-day')); }; });
+  }
+
+  /* ---------- summon / warrant ---------- */
+  S.pm='pending'; S.pSt='ALL'; S.pCt='ALL';
+  document.querySelectorAll('[data-pm]').forEach(function(b){ b.onclick=function(){
+    S.pm=b.getAttribute('data-pm');
+    document.querySelectorAll('[data-pm]').forEach(function(x){ x.classList.toggle('on', x===b); });
+    loadProc();
+  }; });
+  $('pcRefresh').onclick=function(){ loadProc(true); };
+  function loadProc(fresh){
+    $('pcList').innerHTML='<div class="empty">Loading…</div>';
+    api('procList',{mode:S.pm, fresh:!!fresh}).then(function(d){
+      S.proc=d; if(S.pm==='pending') $('pcPend').textContent=d.total; renderProc();
+      if(S.pm==='done') api('procList',{mode:'pending'}).then(function(p){ $('pcPend').textContent=p.total; }).catch(function(){});
+    }).catch(function(e){ $('pcList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function renderProc(){
+    var d=S.proc, all=d.cases;
+    $('pcInfo').innerHTML = S.pm==='pending'
+      ? 'Cases with a <b>'+d.statuses.join(', ')+'</b> order (since '+esc(nice(d.from))+') that are <b>not ticked</b> yet. Prepare the summon/warrant, then ✅ tick it. If it is ordered again on the next date, the case comes back here.'
+      : 'Summons/warrants already prepared (ticked). Untick if ticked by mistake — the case goes back to pending.';
+    var sc={}, cc={};
+    all.forEach(function(c){ sc[c.pst]=(sc[c.pst]||0)+1; cc[c.court]=(cc[c.court]||0)+1; });
+    if(S.pSt!=='ALL' && !sc[S.pSt]) S.pSt='ALL';
+    if(S.pCt!=='ALL' && !cc[S.pCt]) S.pCt='ALL';
+    $('pcSt').innerHTML='<button class="chip'+(S.pSt==='ALL'?' on':'')+'" data-ps="ALL">All · <b>'+all.length+'</b></button>'+
+      d.statuses.filter(function(x){return sc[x];}).map(function(x){ return '<button class="chip court'+(S.pSt===x?' on':'')+'" style="--cc:'+stColor(x)+'" data-ps="'+esc(x)+'">'+esc(x)+' · <b>'+sc[x]+'</b></button>'; }).join('');
+    var cn=Object.keys(cc);
+    $('pcCourt').innerHTML = cn.length>1 ? ['ALL'].concat(cn).map(function(n){
+      return '<button class="chip'+(n==='ALL'?'':' court')+(S.pCt===n?' on':'')+'" style="--cc:'+courtColor(n)+'" data-pc="'+esc(n)+'">'+(n==='ALL'?'All courts':'<span class="cdot"></span>'+esc(n.replace(/ COURT$/,''))+' · <b>'+cc[n]+'</b>')+'</button>'; }).join('') : '';
+    $('pcSt').querySelectorAll('[data-ps]').forEach(function(b){ b.onclick=function(){ S.pSt=b.getAttribute('data-ps'); renderProc(); }; });
+    $('pcCourt').querySelectorAll('[data-pc]').forEach(function(b){ b.onclick=function(){ S.pCt=b.getAttribute('data-pc'); renderProc(); }; });
+    var list=all.filter(function(c){ return (S.pSt==='ALL'||c.pst===S.pSt) && (S.pCt==='ALL'||c.court===S.pCt); });
+    if(!list.length){ $('pcList').innerHTML='<div class="empty"><div class="ic">'+(S.pm==='pending'?'🎉':'📭')+'</div>'+(S.pm==='pending'?'No summons/warrants left to prepare!':'Nothing done yet.')+'</div>'; return; }
+    $('pcList').innerHTML=list.map(function(c,i){
+      var done=S.pm==='done';
+      return '<div class="pc'+(done?' ok':'')+'" style="--cc:'+courtColor(c.court)+'">'+
+        '<input type="checkbox" class="tick" data-i="'+i+'"'+(done?' checked':'')+' title="'+(done?'Untick = back to pending':'Prepared? tick it')+'">'+
+        '<div class="body"><div class="l1">'+pill(c.pst)+'<span class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO'))+'</span>'+
+          '<span class="tag court" style="margin-left:auto;--cc:'+courtColor(c.court)+'">'+esc(c.court.replace(/ COURT$/,''))+'</span></div>'+
+        '<div class="nm">'+esc(val(c,'BORROWER NAME'))+(val(c,'FATHER NAME')?' <span style="font-weight:400;color:var(--mut)">'+esc(val(c,'FATHER NAME'))+'</span>':'')+'</div>'+
+        '<div class="meta"><span>Order: <b>'+esc(sheetFmt(c.pod))+'</b></span><span>'+(done?'Next date then':'Next date')+': <b class="'+(c.late&&!done?'late':'')+'">'+esc((done?c.pnext:val(c,'NEXT DATE'))||'—')+'</b>'+(c.late&&!done?' <span class="late">(date reached!)</span>':'')+'</span>'+
+          '<span>File: <b>'+esc(val(c,'FILE NO'))+'</b></span><span>AR: <b>'+esc(val(c,'AR/ADVOCATE'))+'</b></span><span>Judge: <b>'+esc(c.judge)+'</b></span></div>'+
+        (done&&c.pd?'<div class="by">✅ Done: '+esc(c.pd.by)+' · '+esc(c.pd.time)+'</div>':'')+
+        '</div></div>';
+    }).join('');
+    $('pcList').querySelectorAll('.tick').forEach(function(t){
+      t.onchange=function(){
+        var c=list[+t.getAttribute('data-i')]; t.disabled=true;
+        var p = t.checked ? api('procMark',{items:[{r:c.r,fp:c.fp,key:c.pk}]}) : api('procUndo',{key:c.pk});
+        p.then(function(r){
+          if(t.checked && r.skipped && r.skipped.length){ toast('⚠️ '+r.skipped.join(', '),true); t.checked=false; t.disabled=false; return; }
+          toast(t.checked?'✅ Done: CC '+val(c,'CC NO'):'↩ Back to pending: CC '+val(c,'CC NO'));
+          S.proc.cases=S.proc.cases.filter(function(z){ return z!==c; }); S.proc.total--;
+          if(S.pm==='pending') $('pcPend').textContent=S.proc.total;
+          var card=t.closest('.pc'); card.style.transition='opacity .3s'; card.style.opacity='0';
+          setTimeout(renderProc,300);
+        }).catch(function(e){ toast(e.message,true); t.checked=!t.checked; t.disabled=false; });
+      };
+    });
+  }
+  $('pcXls').onclick=function(){
+    var b=this, old=b.innerHTML; b.disabled=true; b.innerHTML='<span class="spin"></span> Generating…';
+    api('report',{type:'process', mode:S.pm, pst:S.pSt, court:S.pCt}).then(function(r){
+      if(r.empty){ toast(r.msg); return; }
+      downloadB64(r.name, r.b64, null); toast('📥 '+r.name+' ('+r.count+')');
+    }).catch(function(e){ toast(e.message,true); }).then(function(){ b.disabled=false; b.innerHTML=old; });
+  };
+
+  /* ---------- reports ---------- */
+  function openReports(){
+    var sel=$('rCourt');
+    if(!sel.options.length){
+      var cs=S.meta.courts||[];
+      sel.innerHTML=(cs.length>1?'<option value="ALL">All ('+(S.meta.user.role==='admin'?'all courts':'my courts')+')</option>':'')+
+        cs.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+      var t=S.meta.today;
+      $('rCauseDate').value=t; $('rFrom').value=t; $('rTo').value=addDays(t,6);
+      $('rLogFrom').value=addDays(t,-30); $('rLogTo').value=t;
+      var st=[['RUNNING','All running cases'],['BAND','All closed cases'],['ALL','All cases (running + closed)']]
+        .concat((S.meta.statuses||[]).map(function(x){return [x.s, x.s+(x.closed?' (closed)':'')];}));
+      $('rStatus').innerHTML=st.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>';}).join('');
+      var fill=function(){ $('dlAdv2').innerHTML=((S.form&&S.form.advocates)||[]).map(function(a){return '<option value="'+esc(a)+'">';}).join(''); };
+      if(S.form) fill(); else api('formData',{}).then(function(f){ S.form=f; fill(); }).catch(function(){});
+    }
+  }
+  function downloadB64(name,b64,host){
+    var bin=atob(b64), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    var a=document.createElement('a'); a.href=url; a.download=name; a.target='_self'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500);
+    if(host) host.innerHTML='✅ Ready. If it did not download, <a href="'+url+'" download="'+esc(name)+'" target="_self">tap here</a>';
+  }
+  document.querySelectorAll('[data-rep]').forEach(function(b){
+    b.onclick=function(){
+      var type=b.getAttribute('data-rep'), res=b.parentNode.querySelector('.rres');
+      var args={type:type, court:$('rCourt').value||'ALL'};
+      if(type==='cause') args.date=$('rCauseDate').value;
+      if(type==='range'){ args.from=$('rFrom').value; args.to=$('rTo').value; args.withClosed=$('rWithClosed').checked; }
+      if(type==='list'){ args.status=$('rStatus').value; args.adv=$('rAdv').value.trim(); }
+      if(type==='activity'){ args.from=$('rLogFrom').value; args.to=$('rLogTo').value; }
+      if(type==='process'){ args.pst=$('rPst').value; args.mode=$('rPmode').value; }
+      b.disabled=true; var old=b.innerHTML; b.innerHTML='<span class="spin"></span> Generating…'; res.textContent='';
+      api('report',args).then(function(r){
+        if(r.empty){ res.textContent='ℹ️ '+r.msg; return; }
+        downloadB64(r.name, r.b64, res);
+        toast('📥 '+r.name+' ('+r.count+')');
+      }).catch(function(e){ res.textContent='⚠️ '+e.message; })
+        .then(function(){ b.disabled=false; b.innerHTML=old; });
+    };
+  });
+
+  /* ---------- users (admin) ---------- */
+  function loadUsers(){
+    $('uList').innerHTML='<div class="empty">Loading…</div>';
+    api('users').then(function(r){ S.users=r.users; S.courts=r.courts; renderUsers(); })
+      .catch(function(e){ $('uList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function renderUsers(){
+    $('uSum').textContent=S.users.length+' ID';
+    $('uList').innerHTML=S.users.map(function(u,i){
+      var last=u.last?new Date(u.last):null;
+      return '<div class="ucard'+(u.active?'':' off')+'" data-u="'+i+'">'+
+        '<div class="av">'+esc((u.name||u.u).charAt(0).toUpperCase())+'</div>'+
+        '<div style="flex:1;min-width:0"><div class="nm">'+esc(u.name)+' <span class="sm">@'+esc(u.u)+'</span></div>'+
+        '<div class="sm">'+(u.role==='admin'?'<span class="badge adm">ADMIN</span>all courts':u.role==='viewer'?'<span class="badge" style="background:#e0f2fe;color:#0369a1">👁 VIEWER</span>view only · all courts':u.courts.map(function(c){return '<span class="badge court" style="--cc:'+courtColor(c)+'">'+esc(c.replace(/ COURT$/,''))+'</span>';}).join(''))+
+        (u.proc?' <span class="badge" style="background:#fee2e2;color:#b91c1c">📮 SUMMON/WARRANT</span>':'')+
+        (u.active?'':' · <b>BAND</b>')+'</div>'+
+        '<div class="sm">Last login: '+(last?last.getDate()+' '+MON[last.getMonth()]+' '+String(last.getHours()).padStart(2,'0')+':'+String(last.getMinutes()).padStart(2,'0'):'never')+'</div></div>'+
+        '<button class="btn ghost sm">Edit</button></div>';
+    }).join('');
+    $('uList').querySelectorAll('[data-u]').forEach(function(el){ el.onclick=function(){ openUser(S.users[+el.getAttribute('data-u')]); }; });
+  }
+  $('btnNewUser').onclick=function(){ openUser(null); };
+  function roleUi(){ var r=$('uR').value; $('uCourtsWrap').classList.toggle('hide', r!=='user'); $('uProc').closest('label').classList.toggle('hide', r!=='user'); }
+  $('uR').onchange=roleUi;
+
+  function openUser(u){
+    S.editingUser=u;
+    $('uTitle').textContent=u?'Edit ID: @'+u.u:'New ID';
+    $('uU').value=u?u.u:''; $('uU').disabled=!!u;
+    $('uN').value=u?u.name:'';
+    $('uP').value=''; $('uPL').textContent=u?'New password (leave blank to keep current)':'Password';
+    $('uR').value=u?u.role:'user'; roleUi();
+    $('uA').checked=u?u.active:true;
+    $('uProc').checked=!!(u&&u.proc);
+    var courts=S.courts.slice(); if(u) u.courts.forEach(function(c){ if(courts.indexOf(c)<0) courts.push(c); });
+    $('uCourts').innerHTML=courts.map(function(c,i){
+      return '<label><input type="checkbox" value="'+esc(c)+'"'+(u&&u.courts.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>';
+    }).join('');
+    $('uDel').classList.toggle('hide', !u || u.u===S.meta.user.u);
+    $('uErr').textContent='';
+    $('mUser').classList.remove('hide');
+  }
+
+  $('fUser').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var u=S.editingUser;
+    var courts=[].map.call($('uCourts').querySelectorAll('input:checked'), function(x){ return x.value; });
+    var b=$('uSave'); b.disabled=true;
+    api('saveUser',{ isNew:!u, u:u?u.u:$('uU').value, name:$('uN').value, pw:$('uP').value, role:$('uR').value, courts:courts, active:$('uA').checked, proc:$('uProc').checked })
+      .then(function(r){ S.users=r.users; S.courts=r.courts; renderUsers(); closeModals(); toast(u?'ID updated ✅':'New ID created ✅  Share the username and password with the user'); })
+      .catch(function(e){ $('uErr').textContent=e.message; })
+      .then(function(){ b.disabled=false; });
+  });
+  $('uDel').onclick=function(){
+    var u=S.editingUser; if(!u) return;
+    if(!confirm('Delete @'+u.u+' permanently?')) return;
+    api('delUser',{u:u.u}).then(function(r){ S.users=r.users; renderUsers(); closeModals(); toast('ID deleted'); })
+      .catch(function(e){ $('uErr').textContent=e.message; });
+  };
+
+  /* ---------- modals ---------- */
+  function closeModals(){ ['mEdit','mUser'].forEach(function(m){ $(m).classList.add('hide'); }); }
+  document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=closeModals; });
+  ['mEdit','mUser'].forEach(function(m){ $(m).addEventListener('click', function(ev){ if(ev.target===this) closeModals(); }); });
+  document.addEventListener('keydown', function(ev){ if(ev.key==='Escape') closeModals(); });
+
+  boot();
+})();
+</script>
+</body>
+</html>
