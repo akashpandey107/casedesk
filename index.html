@@ -237,6 +237,56 @@
   .sgap{font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.4px;margin:9px 4px 2px;text-transform:uppercase}
   .srow.cl{opacity:.72}
   .sidetitle{font-weight:800;color:var(--ink2);margin:2px 2px 10px;font-size:13px;letter-spacing:.3px}
+  /* v18: top search bar */
+  .topsearch{display:flex;gap:8px;align-items:center;background:#fff;border-radius:14px;box-shadow:var(--sh);padding:6px 6px 6px 12px;margin:2px 0 12px;border:2px solid transparent}
+  .topsearch:focus-within{border-color:var(--th,#2457c5)}
+  .topsearch .si{font-size:17px;flex:none}
+  .topsearch input{flex:1;min-width:0;border:0!important;box-shadow:none!important;outline:none;padding:9px 4px!important;margin:0!important;background:transparent;font-size:15px}
+  .topsearch .btn{flex:none}
+  /* v19: FOR WITHDRAW / CONTEST cubes */
+  .cubes{margin:0 0 12px}
+  .cubes .chead{font-weight:800;color:var(--ink2);margin:2px 2px 8px;font-size:13px;letter-spacing:.3px}
+  .cubes .chead small{font-weight:700;color:var(--mut);margin-left:4px}
+  .chead.imp{background:linear-gradient(110deg,#f59e0b,#ef4444);color:#fff;border-radius:13px;padding:9px 12px;margin:2px 0 10px;box-shadow:0 6px 16px rgba(239,68,68,.25)}
+  .chead.imp .it{font-size:15px;font-weight:900;letter-spacing:.8px}
+  .chead.imp small{color:#fff;opacity:.92;margin:0;font-weight:700}
+  .qsec{margin-bottom:12px}
+  .qh{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;border-radius:12px;padding:8px 10px 8px 12px;font-weight:800;font-size:13px;letter-spacing:.3px;
+    background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 62%,#000))}
+  .qh b{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 9px;margin-left:4px}
+  .qall{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .qempty{background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:12.5px;color:var(--mut);box-shadow:var(--sh)}
+  .qlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .mc{background:#fff;border-radius:13px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:10px 12px 8px}
+  .mc.done{opacity:.8}
+  .mt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .mcc{font-weight:800;font-size:14px}
+  .mbn{font-weight:700;font-size:13px;color:var(--ink2)}
+  .mkv{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:7px;font-size:12.5px}
+  .mkv > div{min-width:0;overflow-wrap:anywhere}
+  .mkv span:first-child{display:block;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--mut);text-transform:uppercase}
+  .mkv .wide{grid-column:1/-1}
+  .mkv .hl{background:#fef9c3;border-radius:7px;padding:2px 6px}
+  .mkv .pill{font-size:11px}
+  .mact{display:flex;justify-content:flex-end;margin-top:6px}
+  @media (max-width:1099px){
+    .cubesM .qlist{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+    .cubesM .mc{flex:0 0 min(86%,330px);scroll-snap-align:start}
+  }
+  .cubesM{display:block}
+  @media (min-width:1100px){ .cubesM{display:none} }
+  .fchip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:#fff;background:var(--c);margin-left:6px;cursor:pointer}
+  /* v18: viewer = no side panel, no cubes */
+  body.viewer .side, body.viewer .cubesM{display:none!important}
+  @media (min-width:1100px){ body.viewer .layout{max-width:900px;display:block;padding:0} body.viewer .layout main{margin:0 auto;padding:12px 14px 90px} }
+  .dash .t.sel{outline:3px solid var(--cc);outline-offset:2px}
+  /* v20: viewer = sirf search bar + date + case cubes */
+  body.viewer #dash, body.viewer #upChips, body.viewer #courtChips, body.viewer #pCases > .summary, body.viewer #ptitle{display:none!important}
+  body.viewer .datebar{display:none!important}
+  .vmore{text-align:center;margin:16px 0 4px}
+  .vmore .btn{min-width:260px}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:8px}
+  body.viewer .court-h{margin-top:16px}
 
   /* court dashboard */
   .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -432,7 +482,7 @@
     <button data-tab="cal">📆 Calendar</button>
     <button data-tab="pending">⏳ Pending</button>
     <button data-tab="add" id="tabAdd">➕ New case</button>
-    <button data-tab="search">🔍 Search</button>
+    <button data-tab="status" id="tabStatus">📊 Status count by court</button>
     <button data-tab="proc" id="tabProc">📮 Summon / Warrant</button>
     <button data-tab="reports">📥 Reports</button>
     <button data-tab="users" class="hide" id="tabUsers">👥 Users</button>
@@ -442,6 +492,11 @@
 
   <div class="layout">
   <main>
+    <form id="fSearch" class="topsearch" autocomplete="off" role="search">
+      <span class="si">🔍</span>
+      <input type="search" id="sQ" placeholder="CC no, file no, name, advocate…" aria-label="Search cases">
+      <button class="btn sm">Search</button>
+    </form>
     <div class="ptitle" id="ptitle">📅 Cases</div>
     <!-- calendar -->
     <div id="pCal" class="hide">
@@ -457,7 +512,7 @@
     <!-- cases -->
     <div id="pCases">
       <div class="dash" id="dash"></div>
-      <details class="sidem" id="sideMWrap"><summary>📊 Status count by court</summary><div id="sideM"></div></details>
+      <div class="cubes cubesM" id="cubesM"></div>
       <div class="datebar">
         <button class="nav" id="dPrev" aria-label="Previous day">‹</button>
         <div class="mid">
@@ -577,12 +632,14 @@
 
     <!-- search -->
     <div id="pSearch" class="hide">
-      <form id="fSearch" style="display:flex;gap:8px">
-        <input type="search" id="sQ" placeholder="CC no, file no, borrower, advocate, judge…">
-        <button class="btn">Search</button>
-      </form>
-      <div class="summary"><span id="sSum">Search cases of your courts on any date.</span></div>
+      <div class="summary"><span id="sSum">Type in the search bar above — CC no, file no, borrower, advocate.</span></div>
       <div id="sList"></div>
+    </div>
+
+    <!-- status count by court (v18: moved from home into the menu) -->
+    <div id="pStatus" class="hide">
+      <div class="summary"><span class="hint" style="margin:0">Tap any status to see its cases.</span><button class="btn ghost sm" id="btnStRefresh">↻ Refresh</button></div>
+      <div id="stPage"></div>
     </div>
 
     <!-- users -->
@@ -876,7 +933,7 @@
     $('tabProc').classList.toggle('hide', !meta.canProc);
     var viewer = meta.user.role==='viewer';
     document.body.classList.toggle('viewer', viewer);
-    ['pending','reports'].forEach(function(t){ var b=document.querySelector('nav [data-tab="'+t+'"]'); if(b) b.classList.toggle('hide', viewer); });
+    ['pending','reports','status','cal'].forEach(function(t){ var b=document.querySelector('nav [data-tab="'+t+'"]'); if(b) b.classList.toggle('hide', viewer); });
     if(viewer){ $('tabAdd').classList.add('hide'); $('tabProc').classList.add('hide'); $('tabUsers').classList.add('hide'); }
     var rp=document.querySelector('[data-rep="process"]'); if(rp) rp.closest('.rcard').classList.toggle('hide', !meta.canProc);
     show('vApp');
@@ -884,7 +941,8 @@
     S.date = meta.today;
     if(saved && saved.slice(11)===meta.today) S.date = saved.slice(0,10);   // aaj ke din chuni date yaad rakho
     tab('cases');
-    if(first && first.date===S.date){ S.data=first; S.dc[S.date]=first; paintDate(); renderCases(); }
+    if(viewer){ S.va=null; loadCases(); }
+    else if(first && first.date===S.date){ S.data=first; S.dc[S.date]=first; paintDate(); renderCases(); }
     else loadCases();
   }
 
@@ -913,13 +971,15 @@
   /* ---------- tabs ---------- */
   function tab(name){
     document.body.classList.remove('menu');
-    var tb=document.querySelector('nav [data-tab="'+name+'"]'); if(tb && $('ptitle')) $('ptitle').textContent=tb.textContent;
+    var tb=document.querySelector('nav [data-tab="'+name+'"]'); if($('ptitle')) $('ptitle').textContent= tb ? tb.textContent : (name==='search' ? '🔍 Search' : '');
     $('pCal').classList.toggle('hide', name!=='cal');
     if(name==='cal') loadCal();
     document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===name); });
     $('pCases').classList.toggle('hide', name!=='cases');
     $('pSearch').classList.toggle('hide', name!=='search');
     $('pUsers').classList.toggle('hide', name!=='users');
+    $('pStatus').classList.toggle('hide', name!=='status');
+    if(name==='status') openStatusPage();
     $('pPending').classList.toggle('hide', name!=='pending');
     $('pAdd').classList.toggle('hide', name!=='add');
     $('pReports').classList.toggle('hide', name!=='reports');
@@ -930,7 +990,6 @@
     if(name==='pending') loadPending();
     if(name==='add') openAdd();
     if(name==='cases' && S.dirty){ S.dirty=false; loadCases(); }
-    if(name==='search' && !S.noFocus) setTimeout(function(){ $('sQ').focus(); },50);
   }
   document.querySelectorAll('nav button[data-tab]').forEach(function(b){ b.onclick=function(){ tab(b.getAttribute('data-tab')); }; });
 
@@ -943,11 +1002,35 @@
 
   function paintDate(){
     $('dBig').textContent = nice(S.date);
-    $('dSmall').textContent = rel(S.date) + (S.date!==S.meta.today ? ' · tap "Today" below to go back' : '');
+    $('dSmall').textContent = rel(S.date) + (S.date!==S.meta.today ? (S.meta.user.role==='viewer' ? ' · tap to pick a date' : ' · tap "Today" below to go back') : '');
     $('dPick').value = S.date;
   }
 
+  /* v21: viewer = saare case (har court, running + band), 60-60 karke, neeche scroll pe aur */
+  function loadAllView(reset){
+    if(reset){ S.va={list:[], total:0, busy:false, done:false}; $('caseList').innerHTML='<div class="empty">Loading…</div>'; }
+    var v=S.va; if(v.busy || v.done) return;
+    v.busy=true; var more=$('vMore'); if(more) more.textContent='Loading…';
+    api('all',{offset:v.list.length, limit:60}).then(function(r){
+      v.busy=false; v.total=r.total;
+      var start=v.list.length; v.list=v.list.concat(r.cases); v.done = v.list.length>=r.total || !r.cases.length;
+      if(start===0){ $('caseList').innerHTML='<div class="vgrid" id="vGrid"></div><div class="vmore" id="vFoot"></div>'; }
+      $('vGrid').insertAdjacentHTML('beforeend', r.cases.map(function(c){ return viewerCard(c); }).join(''));
+      $('vFoot').innerHTML = v.done ? '<div class="hint">All '+fmtN(v.total)+' cases shown.</div>'
+        : '<button class="btn ghost" id="vMore">Showing '+fmtN(v.list.length)+' of '+fmtN(v.total)+' · Load more ↓</button>';
+      if(!v.done){ $('vMore').onclick=function(){ loadAllView(false); }; watchMore(); }
+      if(!v.list.length) $('caseList').innerHTML='<div class="empty"><div class="ic">📭</div>No cases.</div>';
+    }).catch(function(e){ v.busy=false; if(!v.list.length) $('caseList').innerHTML='<div class="empty"><div class="ic">⚠️</div>'+esc(e.message)+'</div>'; else toast(e.message,true); });
+  }
+  function watchMore(){
+    if(!('IntersectionObserver' in window) || !$('vMore')) return;
+    if(S.vObs) S.vObs.disconnect();
+    S.vObs=new IntersectionObserver(function(en){ if(en[0].isIntersecting) loadAllView(false); }, {rootMargin:'600px'});
+    S.vObs.observe($('vMore'));
+  }
+
   function loadCases(fresh){
+    if(S.meta && S.meta.user.role==='viewer'){ if(!S.va || fresh) loadAllView(true); return; }
     paintDate();
     var want=S.date;
     S.dc = S.dc || {};
@@ -966,6 +1049,18 @@
   function renderDash(){
     var sm=(S.data&&S.data.summary)||[];
     if(!sm.length){ $('dash').innerHTML=''; return; }
+    if(S.meta.user.role==='viewer'){
+      var cnt={}; (S.data.cases||[]).forEach(function(c){ cnt[c.court]=(cnt[c.court]||0)+1; });
+      $('dash').innerHTML=sm.map(function(x){
+        return '<button class="t'+(S.court===x.c?' sel':'')+'" style="--cc:'+courtColor(x.c)+'" data-vc="'+esc(x.c)+'"><div class="nm">'+esc(x.c.replace(/ COURT$/,''))+'</div>'+
+          '<div class="n">'+fmtN(cnt[x.c]||0)+'</div><div class="l">cases on '+esc(rel(S.date)==='Today'?'today':shortD(S.date))+'</div>'+
+          (x.total!=null?'<span class="p" title="Total cases in the list">📁 Total: '+fmtN(x.total)+'</span>':'')+'</button>';
+      }).join('');
+      $('dash').style.setProperty('--n', Math.min(sm.length,4));
+      $('dash').querySelectorAll('[data-vc]').forEach(function(b){ b.onclick=function(){
+        var c=b.getAttribute('data-vc'); S.court = (S.court===c ? 'ALL' : c); renderCases(); }; });
+      return;
+    }
     var tot=0, tp=0; sm.forEach(function(x){ tot+=x.run; tp+=x.pend; });
     var h=sm.map(function(x){
       return '<button class="t" style="--cc:'+courtColor(x.c)+'" data-dc="'+esc(x.c)+'"><div class="nm">'+esc(x.c.replace(/ COURT$/,''))+'</div>'+
@@ -991,9 +1086,55 @@
         (cl.length?'<div class="sgap">Closed cases ('+fmtN(x.closed)+')</div>'+cl.map(function(r){return row(r,true);}).join(''):'')+
         '</div></div>';
     });
-    $('side').innerHTML=h; $('sideM').innerHTML=h;
-    [$('side'),$('sideM')].forEach(function(root){
-      root.querySelectorAll('[data-ss]').forEach(function(b){ b.onclick=function(){ openStatus(b.getAttribute('data-sc'), b.getAttribute('data-ss')); }; });
+    var root=$('stPage'); root.innerHTML=h||'<div class="empty">Loading…</div>';
+    root.querySelectorAll('[data-ss]').forEach(function(b){ b.onclick=function(){ openStatus(b.getAttribute('data-sc'), b.getAttribute('data-ss')); }; });
+  }
+  function openStatusPage(){
+    if(S.data && S.data.summary) renderSide(); else $('stPage').innerHTML='<div class="empty">Loading…</div>';
+    if(!S.data) api('cases',{date:S.date}).then(function(d){ S.dc[d.date]=d; S.data=d; renderSide(); }).catch(function(e){ $('stPage').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  $('btnStRefresh').onclick=function(){
+    $('stPage').innerHTML='<div class="empty">Loading…</div>';
+    api('cases',{date:S.date, fresh:true}).then(function(d){ S.dc={}; S.dc[d.date]=d; if(d.date===S.date) S.data=d; renderSide(); toast('Fresh data loaded from sheet ✅'); })
+      .catch(function(e){ $('stPage').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  };
+
+  /* v19: FOR WITHDRAW + CONTEST — har case ka apna cube (cases on the selected date, user's own courts) */
+  var CUBES=[{k:'FORWITHDRAW', s:'FOR WITHDRAW', c:'#be185d', ic:'📝'}, {k:'CONTEST', s:'CONTEST', c:'#15803d', ic:'⚔️'}];
+  function caseKind(c){ return c._k0 || stKind(val(c,'CURRENT STATUS')); }   // update ke baad bhi apne dibbe me rahe
+  function miniCard(c,i,q,view){
+    var f=function(label,v,cls){ return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
+    var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS'), cc=courtColor(c.court);
+    return '<div class="mc'+(c._done?' done':'')+'" style="--c:'+q.c+';--cc:'+cc+'">'+
+      '<div class="mt"><div><div class="mcc" style="color:'+cc+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="mbn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+
+        (c._done?'<span class="tag ok">✓ Updated</span>':'')+'</div>'+
+      '<div class="mkv">'+
+        f('File no',val(c,'FILE NO'))+f('Father name',val(c,'FATHER NAME'))+
+        '<div><span>Previous status</span>'+pill(prev,true)+'</div><div><span>Current status</span>'+pill(cur)+'</div>'+
+        f('Status remark',val(c,'STATUS REMARK'),'wide')+
+        f('Previous date',val(c,'PREVIOUS DATE'))+f('Next date',val(c,'NEXT DATE'),'hl')+
+        f('Court',val(c,'COURT NAME')||c.court)+f('Judge',val(c,'JUDGE NAME')||c.judge)+
+      '</div>'+
+      (view?'':'<div class="mact"><button class="btn sm" data-qedit="'+i+'">✏️ Update</button></div>')+'</div>';
+  }
+  function renderCubes(){
+    var d=S.data, sm=(d&&d.summary)||[];
+    if(!sm.length || S.meta.user.role==='viewer'){ $('side').innerHTML=''; $('cubesM').innerHTML=''; return; }
+    var on=rel(S.date)==='Today' ? 'today' : nice(S.date);
+    var h='<div class="chead imp"><div class="it">⭐ MOST IMPORTANT CASES</div><small>For Withdraw &amp; Contest · cases on '+esc(on)+'</small></div>', all=[];
+    CUBES.forEach(function(q){
+      var list=d.cases.filter(function(c){ return caseKind(c)===q.k; });
+      var tot=0; sm.forEach(function(x){ x.st.forEach(function(r){ if(stKind(r.s)===q.k) tot+=r.n; }); });
+      h+='<div class="qsec" style="--c:'+q.c+'"><div class="qh"><span>'+q.ic+' '+q.s+' <b>'+list.length+'</b></span>'+
+        '<button class="qall" data-alls="'+q.s+'">All running: '+fmtN(tot)+' →</button></div>';
+      if(!list.length) h+='<div class="qempty">No '+q.s+' case on '+esc(on)+'.</div>';
+      else h+='<div class="qlist">'+list.map(function(c){ all.push(c); return miniCard(c,all.length-1,q); }).join('')+'</div>';
+      h+='</div>';
+    });
+    $('side').innerHTML='<div class="cubes">'+h+'</div>'; $('cubesM').innerHTML=h;
+    [$('side'),$('cubesM')].forEach(function(root){
+      root.querySelectorAll('[data-qedit]').forEach(function(b){ b.onclick=function(){ openEdit(all[+b.getAttribute('data-qedit')]); }; });
+      root.querySelectorAll('[data-alls]').forEach(function(b){ b.onclick=function(){ openStatus('ALL', b.getAttribute('data-alls')); }; });
     });
   }
   function openStatus(court, st){
@@ -1001,12 +1142,12 @@
     $('sSum').textContent='Loading…'; $('sList').innerHTML='';
     api('byStatus',{court:court, st:st}).then(function(r){
       S.search=r.cases; S.searchTotal=r.total; renderSearch();
-      $('sSum').innerHTML=esc(court.replace(/ COURT$/,''))+' · '+pill(st)+' · '+fmtN(r.total)+' cases'+(r.total>r.cases.length?' (first '+r.cases.length+')':'');
+      $('sSum').innerHTML=esc(court==='ALL'?'All your courts':court.replace(/ COURT$/,''))+' · '+pill(st)+' · '+fmtN(r.total)+' cases'+(r.total>r.cases.length?' (first '+r.cases.length+')':'');
     }).catch(function(e){ $('sSum').textContent=e.message; });
   }
   function renderCases(){
     var d=S.data;
-    renderDash(); renderSide();
+    renderDash(); renderCubes(); if(!$('pStatus').classList.contains('hide')) renderSide();
     // upcoming chips
     var h='';
     if(S.date!==d.today) h+='<button class="chip" data-d="'+d.today+'">⟲ <b>Today</b></button>';
@@ -1018,7 +1159,7 @@
     var courts={}; d.cases.forEach(function(c){ courts[c.court]=(courts[c.court]||0)+1; });
     var names=Object.keys(courts);
     if(S.court!=='ALL' && !courts[S.court]) S.court='ALL';
-    if(names.length>1){
+    if(names.length>1 && S.meta.user.role!=='viewer'){
       var ch='<button class="chip'+(S.court==='ALL'?' on':'')+'" data-c="ALL">All · <b>'+d.cases.length+'</b></button>';
       names.forEach(function(n){ ch+='<button class="chip court'+(S.court===n?' on':'')+'" style="--cc:'+courtColor(n)+'" data-c="'+esc(n)+'"><span class="cdot"></span>'+esc(n.replace(/ COURT$/,''))+' · <b>'+courts[n]+'</b></button>'; });
       $('courtChips').innerHTML=ch;
@@ -1027,7 +1168,7 @@
 
     var list=d.cases.filter(function(c){ return S.court==='ALL'||c.court===S.court; });
     var doneN=list.filter(function(c){ return c._done; }).length;
-    var pendN=list.filter(isPending).length;
+    var pendN=(S.meta.user.role==='viewer') ? 0 : list.filter(isPending).length;
     $('sumTxt').textContent = list.length ? (list.length+' cases'+(pendN?' · '+pendN+' pending':'')+(doneN?' · '+doneN+' updated':'')) : '';
     if(!list.length){
       $('caseList').innerHTML='<div class="empty"><div class="ic">📭</div>'+esc(nice(S.date))+': no cases in your courts.'+
@@ -1035,9 +1176,18 @@
       return;
     }
     $('caseList').innerHTML = renderList(list, true);
+    if(S.meta.user.role==='viewer') wrapViewerGrid($('caseList'));
     bindCards($('caseList'), list);
   }
 
+  /* v20: viewer ke cube 2-3 column me (court ke hisaab se) */
+  function wrapViewerGrid(root){
+    var kids=[].slice.call(root.children), box=null;
+    kids.forEach(function(el){
+      if(el.classList.contains('mc')){ if(!box){ box=document.createElement('div'); box.className='vgrid'; root.insertBefore(box,el); } box.appendChild(el); }
+      else box=null;
+    });
+  }
   function renderList(list, groupCourt){
     var h='', lastCourt=null, lastJudge=null;
     list.forEach(function(c,i){
@@ -1052,6 +1202,9 @@
   }
 
   function viewerCard(c){
+    return miniCard(c,0,{c:stColor(val(c,'CURRENT STATUS'))},true);
+  }
+  function viewerCardOld(c){
     var f=function(label,t,cls){ var v=val(c,t); return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
     var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS');
     return '<div class="card" style="--cc:'+courtColor(c.court)+'"><div class="ctop"></div>'+
@@ -1211,7 +1364,7 @@
     S.dirty=true; S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
     [S.data&&S.data.cases, S.search, S.pend&&S.pend.cases].forEach(function(arr){
       if(!arr) return;
-      for(var i=0;i<arr.length;i++) if(arr[i].r===old.r && arr[i].fp===old.fp){ nc._done = done || arr[i]._done; arr[i]=nc; }
+      for(var i=0;i<arr.length;i++) if(arr[i].r===old.r && arr[i].fp===old.fp){ nc._done = done || arr[i]._done; nc._k0 = arr[i]._k0 || stKind(val(arr[i],'CURRENT STATUS')); arr[i]=nc; }
     });
     if(S.data) renderCases();
     if(S.search) renderSearch();
@@ -1222,6 +1375,7 @@
   $('fSearch').addEventListener('submit', function(ev){
     ev.preventDefault();
     var q=$('sQ').value.trim();
+    if(q.length>=2){ S.noFocus=true; tab('search'); S.noFocus=false; $('sSum').textContent='Searching “'+q+'”…'; $('sQ').blur(); }
     if(q.length<2){ toast('Type at least 2 characters',true); return; }
     $('sList').innerHTML='<div class="empty">Searching…</div>';
     api('search',{q:q}).then(function(r){
@@ -1232,6 +1386,7 @@
     var l=S.search||[];
     $('sSum').textContent = l.length ? (S.searchTotal+' found'+(S.searchTotal>l.length?' (showing first '+l.length+')':'')) : 'Nothing found.';
     $('sList').innerHTML = l.map(function(c,i){ return cardHtml(c,i,true); }).join('');
+    if(S.meta.user.role==='viewer') wrapViewerGrid($('sList'));
     bindCards($('sList'), l);
   }
 
@@ -1372,7 +1527,7 @@
     }
     $('calGrid').innerHTML=h;
     var hk=Object.keys(d.holidays||{}).sort();
-    $('calInfo').innerHTML=esc(tot+' running cases on '+days+' days this month. Tap a date to open its cases.')+
+    $('calInfo').innerHTML=esc(tot+(S.meta.user.role==='viewer'?' cases on ':' running cases on ')+days+' days this month. Tap a date to open its cases.')+
       (hk.length?'<div class="hlist"><b>🎉 Festivals / holidays this month</b>'+hk.map(function(k){ return '<div class="'+(d.holidays[k].every(function(h){return h.o;})?'obs':'')+'"><span>'+esc(sheetFmt(k))+'</span> '+esc(d.holidays[k].map(function(h){return h.n;}).join(', '))+'</div>'; }).join('')+'</div>':'');
     $('calGrid').querySelectorAll('[data-day]').forEach(function(b){ b.onclick=function(){ tab('cases'); setDate(b.getAttribute('data-day')); }; });
   }
