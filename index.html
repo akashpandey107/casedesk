@@ -305,9 +305,16 @@
   .stable input{padding:7px 8px;font-size:13.5px}
   /* v22: halka golden tarazu (nyay) - har cube / card ke peeche */
   .mc,.card{position:relative;isolation:isolate}
-  .mc::before,.card::before{content:"";position:absolute;right:12px;top:50%;width:128px;height:128px;margin-top:-64px;z-index:-1;pointer-events:none;
+  .mc::before,.card::before{content:"";position:absolute;right:10px;bottom:10px;width:78px;height:78px;z-index:-1;pointer-events:none;
     background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f3d27a%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23c9971c%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a6510%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22none%22 stroke=%22url(%23g)%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M100 30v138%22/%3E%3Cpath d=%22M34 52q66-14 132 0%22/%3E%3Cpath d=%22M42 54 20 112M42 54l22 58M158 54l-22 58M158 54l22 58%22/%3E%3Cpath d=%22M14 112q28 26 56 0z%22 fill=%22url(%23g)%22 fill-opacity=%22.35%22/%3E%3Cpath d=%22M130 112q28 26 56 0z%22 fill=%22url(%23g)%22 fill-opacity=%22.35%22/%3E%3Cpath d=%22M70 182h60M80 168h40%22/%3E%3C/g%3E%3Ccircle cx=%22100%22 cy=%2224%22 r=%229%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22100%22 cy=%2252%22 r=%225%22 fill=%22url(%23g)%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.2}
-  .card::before{width:170px;height:170px;margin-top:-85px;right:24px;opacity:.16}
+  .card::before{width:96px;height:96px;right:16px;bottom:14px;opacity:.16}
+  /* v24: court ka naam - bada, halka, court ke rang me, cube ke beech tircha */
+  .mc,.card{container-type:inline-size}
+  .cwm{position:absolute;inset:0;z-index:-1;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cwm b{display:block;text-align:center;font-weight:900;line-height:.95;letter-spacing:.04em;white-space:nowrap;
+    color:var(--cc);opacity:.1;transform:rotate(-18deg);font-size:clamp(26px,17cqw,86px);text-transform:uppercase}
+  .cwm b.two{font-size:clamp(24px,14cqw,72px)}
+  .card .cwm b{font-size:clamp(30px,11cqw,110px)} .card .cwm b.two{font-size:clamp(28px,9.5cqw,96px)}
   .mkv .addr,.kv .addr{white-space:pre-line}
   .addrbtn{background:#fff7e6;color:#92400e;border:1px solid #f5d08a}
   .pc .addr{font-size:12.5px;color:var(--ink2);margin-top:4px;white-space:pre-line;background:#fffbeb;border-radius:8px;padding:5px 8px;border:1px dashed #f5d08a}
@@ -684,6 +691,9 @@
           <div class="grid2"><div><label>Status</label><select id="rPst"><option value="ALL">All</option><option>SUMMON</option><option>BW</option><option>NBW</option><option>82</option><option>83</option></select></div>
           <div><label>Which</label><select id="rPmode"><option value="pending">To prepare</option><option value="done">Done</option></select></div></div>
           <button class="btn rbtn" data-rep="process">⬇ Download</button><div class="rres"></div></div>
+        <div class="rcard" style="--c:#0369a1"><div class="ri">🗂️</div><h4>Monthly report</h4><p>All cases whose PREVIOUS DATE falls in the chosen month (e.g. all November hearings) — running + closed.</p>
+          <div class="grid2"><div><label>Month</label><select id="rMon"></select></div><div><label>Year</label><select id="rYear"></select></div></div>
+          <button class="btn rbtn" data-rep="month">⬇ Download</button><div class="rres"></div></div>
         <div class="rcard" style="--c:#475569"><div class="ri">✍️</div><h4>App update log</h4><p>Who updated what and when, plus updates per user.</p>
           <div class="grid2"><div><label>From</label><input type="date" id="rLogFrom"></div><div><label>To</label><input type="date" id="rLogTo"></div></div>
           <button class="btn rbtn" data-rep="activity">⬇ Download</button><div class="rres"></div></div>
@@ -1295,10 +1305,16 @@
   /* v19: FOR WITHDRAW + CONTEST — har case ka apna cube (cases on the selected date, user's own courts) */
   var CUBES=[{k:'FORWITHDRAW', s:'FOR WITHDRAW', c:'#be185d', ic:'📝'}, {k:'CONTEST', s:'CONTEST', c:'#15803d', ic:'⚔️'}];
   function caseKind(c){ return c._k0 || stKind(val(c,'CURRENT STATUS')); }   // update ke baad bhi apne dibbe me rahe
+  /* v24: cube / card ke peeche court ka naam */
+  function courtMark(court){
+    var n=String(court||'').replace(/\s+COURTS?$/i,'').trim(); if(!n) return '';
+    var w=n.split(/\s+/), two=w.length>1 && n.length>8;
+    return '<div class="cwm" aria-hidden="true"><b class="'+(two?'two':'')+'">'+(two?w.map(esc).join('<br>'):esc(n))+'</b></div>';
+  }
   function miniCard(c,i,q,view){
     var f=function(label,v,cls){ return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
     var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS'), cc=courtColor(c.court);
-    return '<div class="mc'+(c._done?' done':'')+'" style="--c:'+q.c+';--cc:'+cc+'">'+
+    return '<div class="mc'+(c._done?' done':'')+'" style="--c:'+q.c+';--cc:'+cc+'">'+courtMark(c.court)+
       '<div class="mt"><div><div class="mcc" style="color:'+cc+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="mbn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+
         (c._done?'<span class="tag ok">✓ Updated</span>':'')+'</div>'+
       '<div class="mkv">'+
@@ -1423,7 +1439,7 @@
       : '<span class="tag court">'+esc(c.court.replace(/ COURT$/,''))+'</span>';
     var moved = c._done && c.key && c.key!==S.date && !showDate;
     var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS');
-    return '<div class="card'+(c._done?' done':'')+'" style="--cc:'+courtColor(c.court)+'">'+'<div class="ctop"></div>'+
+    return '<div class="card'+(c._done?' done':'')+'" style="--cc:'+courtColor(c.court)+'">'+courtMark(c.court)+'<div class="ctop"></div>'+
       '<div class="top"><div><div class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="bn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+tag+'</div>'+
       '<div class="kv">'+
         f('Father name','FATHER NAME')+ f('File no','FILE NO')+ f('AR / Advocate','AR/ADVOCATE')+
@@ -2081,6 +2097,11 @@
       var t=S.meta.today;
       $('rCauseDate').value=t; $('rFrom').value=t; $('rTo').value=addDays(t,6);
       $('rLogFrom').value=addDays(t,-30); $('rLogTo').value=t;
+      // v24: monthly report - pichhla mahina pehle se chuna hua
+      var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      var ty=+t.slice(0,4), tm=+t.slice(5,7), pm=tm===1?12:tm-1, py=tm===1?ty-1:ty;
+      $('rMon').innerHTML=MN.map(function(m,i){ return '<option value="'+('0'+(i+1)).slice(-2)+'"'+(i+1===pm?' selected':'')+'>'+m+'</option>'; }).join('');
+      var ys=''; for(var y=ty+1;y>=2023;y--) ys+='<option'+(y===py?' selected':'')+'>'+y+'</option>'; $('rYear').innerHTML=ys;
       var st=[['RUNNING','All running cases'],['BAND','All closed cases'],['ALL','All cases (running + closed)']]
         .concat((S.meta.statuses||[]).map(function(x){return [x.s, x.s+(x.closed?' (closed)':'')];}));
       $('rStatus').innerHTML=st.map(function(x){return '<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>';}).join('');
@@ -2104,6 +2125,7 @@
       if(type==='range'){ args.from=$('rFrom').value; args.to=$('rTo').value; args.withClosed=$('rWithClosed').checked; }
       if(type==='list'){ args.status=$('rStatus').value; args.adv=$('rAdv').value.trim(); }
       if(type==='activity'){ args.from=$('rLogFrom').value; args.to=$('rLogTo').value; }
+      if(type==='month') args.month=$('rYear').value+'-'+$('rMon').value;
       if(type==='process'){ args.pst=$('rPst').value; args.mode=$('rPmode').value; }
       b.disabled=true; var old=b.innerHTML; b.innerHTML='<span class="spin"></span> Generating…'; res.textContent='';
       api('report',args).then(function(r){
