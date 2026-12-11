@@ -22,8 +22,10 @@
     if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
   })();
 </script>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
     --ink:#14213d; --ink2:#3d4a66; --mut:#7a849a; --line:#e3e7ee; --bg:#f4f6fa; --card:#fff;
@@ -259,6 +261,48 @@
   .qlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .mc{background:#fff;border-radius:13px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:10px 12px 8px}
   .mc.done{opacity:.8}
+  /* v23: settlement / EMI */
+  .remind{margin:0 0 12px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;border:1px solid #fde68a}
+  .remind .rh{display:flex;align-items:center;gap:8px;padding:9px 14px;background:linear-gradient(90deg,#fef3c7,#fffbeb);font-weight:800;color:#92400e;font-size:14px}
+  .remind .rh button{margin-left:auto}
+  .remind .ri{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid #fef3c7;cursor:pointer;font-size:13.5px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:var(--ink)}
+  .remind .ri:hover{background:#fffbeb}
+  .remind .ri .ic{font-size:18px;flex:none}
+  .remind .ri .tx{flex:1;min-width:0}
+  .remind .ri .tx b{color:var(--ink)}
+  .remind .ri .sm{display:block;font-size:12px;color:var(--mut)}
+  .remind .ri .dd{flex:none;font-weight:800;font-size:12px;border-radius:999px;padding:3px 9px;background:#fef3c7;color:#92400e;white-space:nowrap}
+  .remind .ri.late .dd{background:#fee2e2;color:#b91c1c}
+  .remind .ri.today .dd{background:#dcfce7;color:#15803d}
+  .remind .more{display:block;width:100%;padding:8px;border:0;border-top:1px solid #fef3c7;background:#fff;color:#92400e;font-weight:700;font-size:13px}
+  .setlbtn{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+  .sbadge{display:inline-block;font-size:11.5px;font-weight:700;background:#ecfdf5;color:#065f46;border-radius:7px;padding:2px 8px;margin-top:6px}
+  .sbadge.late{background:#fee2e2;color:#b91c1c}
+  .scard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin:10px 0;border-left:5px solid var(--cc,#15803d)}
+  .scard .sh1{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .scard .sh1 .cc{font-weight:800;font-size:15.5px}
+  .scard .sh1 .tag{margin-left:auto;font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px;background:color-mix(in srgb,var(--cc) 12%,#fff);color:var(--cc)}
+  .scard .nm{font-weight:600;color:var(--ink2)}
+  .scard .sum{font-size:12.5px;color:var(--mut);margin-top:4px;display:flex;gap:4px 14px;flex-wrap:wrap}
+  .scard .sum b{color:var(--ink2)}
+  .scard .bar{height:7px;border-radius:9px;background:#e5e7eb;margin:8px 0 4px;overflow:hidden}
+  .scard .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#15803d)}
+  .emis{margin-top:6px;border-top:1px dashed var(--line)}
+  .emi{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;font-size:13px}
+  .emi .no{flex:none;width:34px;font-weight:800;color:var(--mut)}
+  .emi .am{flex:none;min-width:78px;font-weight:800}
+  .emi .dt{flex:1;min-width:120px}
+  .emi .dt small{display:block;color:var(--mut);font-size:11.5px;white-space:pre-line}
+  .emi .st{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .emi .st.DUE{background:#eef2ff;color:#3730a3} .emi .st.PAID{background:#dcfce7;color:#15803d}
+  .emi .st.PTP{background:#fef3c7;color:#92400e} .emi .st.LATE{background:#fee2e2;color:#b91c1c}
+  .emi .acts{display:flex;gap:6px;margin-left:auto}
+  .emi .acts .btn{padding:6px 10px;font-size:12.5px}
+  .emi.paid{opacity:.75}
+  .stable{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+  .stable th{text-align:left;font-size:11px;color:var(--mut);text-transform:uppercase;padding:4px}
+  .stable td{padding:3px 4px}
+  .stable input{padding:7px 8px;font-size:13.5px}
   /* v22: halka golden tarazu (nyay) - har cube / card ke peeche */
   .mc,.card{position:relative;isolation:isolate}
   .mc::before,.card::before{content:"";position:absolute;right:12px;top:50%;width:128px;height:128px;margin-top:-64px;z-index:-1;pointer-events:none;
@@ -378,7 +422,7 @@
   body.themed header{background:linear-gradient(110deg,var(--th1),var(--th) 55%,var(--th2));animation:none}
   body.themed .bgfx{background:linear-gradient(-45deg,color-mix(in srgb,var(--th) 14%,#fff),#f8fafc,color-mix(in srgb,var(--th) 9%,#fff),color-mix(in srgb,var(--th) 18%,#fff));background-size:400% 400%}
   body.themed .bgfx .law{color:var(--th)}
-  body.themed .btn:not(.ghost):not(.red):not(.acc):not(.rbtn){background:var(--th1)}
+  body.themed .btn:not(.ghost):not(.red):not(.acc):not(.rbtn):not(.setlbtn):not(.addrbtn){background:var(--th1)}
   body.themed .chip.on:not(.court){background:var(--th);border-color:var(--th);color:#fff}
   body.themed .datebar{border-top:4px solid var(--th)}
   body.themed header .logo{background:#fff;color:var(--th)}
@@ -496,6 +540,7 @@
     <button data-tab="add" id="tabAdd">➕ New case</button>
     <button data-tab="status" id="tabStatus">📊 Status count by court</button>
     <button data-tab="proc" id="tabProc">📮 Summon / Warrant</button>
+    <button data-tab="setl" id="tabSetl" class="hide">🤝 Settlements</button>
     <button data-tab="reports">📥 Reports</button>
     <button data-tab="users" class="hide" id="tabUsers">👥 Users</button>
     <div style="flex:1"></div>
@@ -523,6 +568,7 @@
     </div>
     <!-- cases -->
     <div id="pCases">
+      <div id="remind"></div>
       <div class="dash" id="dash"></div>
       <div class="cubes cubesM" id="cubesM"></div>
       <div class="datebar">
@@ -567,6 +613,8 @@
           <div><label>Borrower name <span class="req">*</span></label><input type="text" id="aBorrower" required></div>
           <div><label>Father name</label><input type="text" id="aFather" placeholder="S/O …"></div>
         </div>
+        <label>📍 Address of the accused</label>
+        <textarea id="aAddrNew" rows="3" placeholder="H.No, street, village / sector, city, PIN — for a second address use a new line"></textarea>
         <label>AR / Advocate</label>
         <input type="text" id="aAdv" list="dlAdv"><datalist id="dlAdv"></datalist>
         <label>Judge <span class="req">*</span></label>
@@ -642,6 +690,15 @@
       </div>
     </div>
 
+    <!-- v23: settlements -->
+    <div id="pSetl" class="hide">
+      <div class="chips" id="stFilter"></div>
+      <div class="chips" id="stCourt"></div>
+      <div class="summary"><span id="stSum"></span><button class="btn ghost sm" id="btnStlRefresh">↻ Refresh</button></div>
+      <div id="stList"></div>
+      <div class="hint">To add a settlement: open the case (Cases or Search) → <b>🤝 Settlement</b>.</div>
+    </div>
+
     <!-- search -->
     <div id="pSearch" class="hide">
       <div class="summary"><span id="sSum">Type in the search bar above — CC no, file no, borrower, advocate.</span></div>
@@ -697,6 +754,74 @@
     <div class="row2">
       <button type="button" class="btn ghost" id="wdCancel">Cancel</button>
       <button type="button" class="btn" id="wdOk">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- v23: settlement of one case -->
+<div class="ov hide" id="mSetl">
+  <div class="sheet">
+    <h2 id="slTitle">🤝 Settlement</h2>
+    <div class="meta" id="slMeta"></div>
+    <div id="slExisting"></div>
+    <button type="button" class="btn ghost full hide" id="slNewBtn" style="margin-top:10px">➕ New settlement for this case</button>
+    <form id="fSetl" autocomplete="off">
+      <div class="grid2">
+        <div><label>Total settlement amount (₹)</label><input type="text" inputmode="numeric" id="slTotal" placeholder="e.g. 50000"></div>
+        <div><label>Number of EMIs</label><input type="text" inputmode="numeric" id="slN" value="1"></div>
+      </div>
+      <label>First EMI date</label>
+      <input type="date" id="slFirst">
+      <div class="hint">The next EMIs come on the same date every month. You can change any amount or date below.</div>
+      <table class="stable" id="slTable"></table>
+      <div class="hint" id="slCheck"></div>
+      <label>Remark (optional)</label>
+      <input type="text" id="slRemark" placeholder="e.g. Approved by Pandey Sir">
+      <div class="err" id="slErr"></div>
+      <div class="row2">
+        <button type="button" class="btn ghost" data-close>Close</button>
+        <button class="btn" id="slSave">Save settlement</button>
+      </div>
+    </form>
+    <div class="row2 hide" id="slCloseOnly"><button type="button" class="btn ghost" data-close>Close</button></div>
+  </div>
+</div>
+
+<!-- v23: EMI received -->
+<div class="ov hide" id="mPay" style="z-index:60">
+  <div class="sheet">
+    <h2 id="pyTitle">✅ EMI received</h2>
+    <div class="meta" id="pyMeta"></div>
+    <div class="grid2">
+      <div><label>Amount received (₹)</label><input type="text" inputmode="numeric" id="pyAmt"></div>
+      <div><label>Received on</label><input type="date" id="pyOn"></div>
+    </div>
+    <div class="err" id="pyErr"></div>
+    <div class="row2">
+      <button type="button" class="btn ghost" id="pyCancel">Cancel</button>
+      <button type="button" class="btn" id="pyOk">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- v23: PTP (promise to pay) -->
+<div class="ov hide" id="mPtp" style="z-index:60">
+  <div class="sheet">
+    <h2 id="ptTitle">🕒 Not paid — PTP</h2>
+    <div class="meta" id="ptMeta"></div>
+    <label>Why could the customer not pay?</label>
+    <div class="quick" id="ptQuick"></div>
+    <input type="text" id="ptReason" placeholder="Reason" style="margin-top:6px">
+    <div class="grid2">
+      <div><label>PTP date (promised to pay on)</label><input type="date" id="ptDate"></div>
+      <div><label>PTP amount (₹)</label><input type="text" inputmode="numeric" id="ptAmt"></div>
+    </div>
+    <label class="sw" style="margin-top:10px"><input type="checkbox" id="ptShift"> Move all later EMIs by one month</label>
+    <div class="hint" id="ptHint"></div>
+    <div class="err" id="ptErr"></div>
+    <div class="row2">
+      <button type="button" class="btn ghost" id="ptCancel">Cancel</button>
+      <button type="button" class="btn" id="ptOk">Save PTP</button>
     </div>
   </div>
 </div>
@@ -938,9 +1063,17 @@
     if(S.token){
       // login yaad hai: profile + aaj ke case ek hi request me
       $('vLogin').classList.add('hide');
-      api('start',{}).then(function(r){ enterApp(r.meta, r.cases); })
+      // v23: pichhli baar ka data phone me rakha hai -> app TURANT khulta hai, phir peeche se taaza data aata hai
+      var snap=snapLoad();
+      if(snap){ S.fromSnap=true; enterApp(snap.meta, snap.cases); if(snap.setl) applySetl(snap.setl); S.fromSnap=false; }
+      api('start',{}).then(function(r){
+        snapSave(r.meta, r.cases);
+        if(snap) refreshFromStart(r); else enterApp(r.meta, r.cases);
+        if(snap && r.meta.canSetl) loadSetl();
+      })
         .catch(function(e){
           if(!S.token){ boot(); return; }                // login expire hua tha -> login page
+          if(snap){ toast('Offline — showing saved data. '+e.message, true); return; }
           show('vLogin');                                // internet nahi: login bacha rahe
           $('lgErr').innerHTML=esc(e.message)+'<br><button class="link" onclick="location.reload()">↻ Retry</button>';
         });
@@ -961,6 +1094,7 @@
     $('tabUsers').classList.toggle('hide', meta.user.role!=='admin');
     $('tabAdd').classList.toggle('hide', !meta.canAdd);
     $('tabProc').classList.toggle('hide', !meta.canProc);
+    $('tabSetl').classList.toggle('hide', !meta.canSetl);
     var viewer = meta.user.role==='viewer';
     document.body.classList.toggle('viewer', viewer);
     ['pending','reports','status','cal'].forEach(function(t){ var b=document.querySelector('nav [data-tab="'+t+'"]'); if(b) b.classList.toggle('hide', viewer); });
@@ -974,16 +1108,42 @@
     if(viewer){ S.va=null; loadCases(); }
     else if(first && first.date===S.date){ S.data=first; S.dc[S.date]=first; paintDate(); renderCases(); }
     else loadCases();
+    if(meta.canSetl && !S.fromSnap) loadSetl();
   }
 
-  function logoutLocal(){ S.token=null; S.meta=null; sSet('cap_token',null); closeModals(); show('vLogin'); }
+  function logoutLocal(){ S.token=null; S.meta=null; S.setl=null; sSet('cap_token',null); sSet('cap_snap',null); closeModals(); show('vLogin'); }
+
+  /* v23: tez khulna - aaj ka data phone me (sirf aaj ke din tak kaam ka) */
+  function istToday(){ return new Date(Date.now()+330*60000).toISOString().slice(0,10); }
+  function snapSave(meta, cases, setl){
+    try{
+      var old=snapLoad(true), m=meta||S.meta; if(!m) return;
+      var o={ day:istToday(), meta:m, cases: cases===undefined ? (old&&old.cases&&old.cases.date===m.today?old.cases:null) : ((cases&&cases.date===m.today)?cases:null) };
+      o.setl = setl || (old&&old.setl) || null;
+      if(o.meta && o.meta.user.role==='viewer') o.cases=null;
+      sSet('cap_snap', JSON.stringify(o));
+    }catch(e){ sSet('cap_snap',null); }
+  }
+  function snapLoad(any){
+    try{ var o=JSON.parse(sGet('cap_snap')||'null'); if(!o||!o.meta) return null; if(!any && o.day!==istToday()) return null; return o; }catch(e){ return null; }
+  }
+  /** saved data dikh raha tha, ab server ka taaza aaya */
+  function refreshFromStart(r){
+    var old=S.meta; S.meta=r.meta;
+    if(JSON.stringify(old.user)!==JSON.stringify(r.meta.user) || old.canAdd!==r.meta.canAdd || old.canSetl!==r.meta.canSetl || old.today!==r.meta.today){
+      enterApp(r.meta, r.cases); return;                 // role / din badla -> poora dobara
+    }
+    if(r.meta.user.role==='viewer') return;
+    S.dc={}; S.dc[r.cases.date]=r.cases;
+    if(S.date===r.cases.date){ S.data=r.cases; if(!$('pCases').classList.contains('hide')) renderCases(); }
+  }
 
   /* ---------- login / setup ---------- */
   $('fLogin').addEventListener('submit', function(ev){
     ev.preventDefault(); $('lgErr').textContent='';
     var b=$('lgBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
     api('login',{u:$('lgU').value, pw:$('lgP').value}).then(function(r){
-      S.token=r.token; sSet('cap_token',r.token); $('lgP').value=''; enterApp(r.meta);
+      S.token=r.token; sSet('cap_token',r.token); $('lgP').value=''; sSet('cap_snap',null); enterApp(r.meta);
     }).catch(function(e){ $('lgErr').textContent=e.message; })
       .then(function(){ b.disabled=false; b.textContent='Login'; });
   });
@@ -1014,6 +1174,8 @@
     $('pAdd').classList.toggle('hide', name!=='add');
     $('pReports').classList.toggle('hide', name!=='reports');
     $('pProc').classList.toggle('hide', name!=='proc');
+    $('pSetl').classList.toggle('hide', name!=='setl');
+    if(name==='setl') { renderSetlPage(); loadSetl(); }
     if(name==='proc') loadProc();
     if(name==='reports') openReports();
     if(name==='users') loadUsers();
@@ -1071,6 +1233,7 @@
       S.dc[d.date]=d;
       if(want!==S.date) return;
       S.data=d; S.meta.today=d.today; paintDate(); renderCases();
+      if(d.date===d.today) snapSave(S.meta, d);
       if(fresh) toast('Fresh data loaded from sheet ✅');
     }).catch(function(e){ if(!S.dc[want]) $('caseList').innerHTML='<div class="empty"><div class="ic">⚠️</div>'+esc(e.message)+'</div>'; else toast(e.message,true); });
   }
@@ -1146,8 +1309,10 @@
         f('Previous date',val(c,'PREVIOUS DATE'))+f('Next date',val(c,'NEXT DATE'),'hl')+
         f('Court',val(c,'COURT NAME')||c.court)+f('Judge',val(c,'JUDGE NAME')||c.judge)+
       '</div>'+
-      ((view||(!S.meta.canEdit&&!S.meta.canAddr))?'':'<div class="mact">'+
-        (S.meta.canAddr?'<button class="btn sm addrbtn" data-qaddr="'+i+'">📍 Address</button>':'')+
+      setlBadge(c)+
+      ((view||(!S.meta.canEdit&&!S.meta.canAddr&&!S.meta.canSetl))?'':'<div class="mact">'+
+        (S.meta.canSetl?'<button class="btn sm setlbtn" data-qsetl="'+i+'">🤝 Settlement</button>':'')+
+        (S.meta.canAddr?'<button class="btn sm addrbtn" data-qaddr="'+i+'" style="margin-left:6px">📍 Address</button>':'')+
         (S.meta.canEdit?'<button class="btn sm" data-qedit="'+i+'" style="margin-left:6px">✏️ Update</button>':'')+'</div>')+'</div>';
   }
   function renderCubes(){
@@ -1168,6 +1333,7 @@
     [$('side'),$('cubesM')].forEach(function(root){
       root.querySelectorAll('[data-qedit]').forEach(function(b){ b.onclick=function(){ openEdit(all[+b.getAttribute('data-qedit')]); }; });
       root.querySelectorAll('[data-qaddr]').forEach(function(b){ b.onclick=function(){ openAddr(all[+b.getAttribute('data-qaddr')]); }; });
+      root.querySelectorAll('[data-qsetl]').forEach(function(b){ b.onclick=function(){ openSetl(all[+b.getAttribute('data-qsetl')]); }; });
       root.querySelectorAll('[data-alls]').forEach(function(b){ b.onclick=function(){ openStatus('ALL', b.getAttribute('data-alls')); }; });
     });
   }
@@ -1181,7 +1347,7 @@
   }
   function renderCases(){
     var d=S.data;
-    renderDash(); renderCubes(); if(!$('pStatus').classList.contains('hide')) renderSide();
+    renderDash(); renderCubes(); renderRemind(); if(!$('pStatus').classList.contains('hide')) renderSide();
     // upcoming chips
     var h='';
     if(S.date!==d.today) h+='<button class="chip" data-d="'+d.today+'">⟲ <b>Today</b></button>';
@@ -1268,7 +1434,9 @@
         f('Next date','NEXT DATE', moved?'wide hl':'')+
         (showDate? f('Court','COURT NAME') : '')+
       '</div>'+
+      setlBadge(c)+
       '<div class="act">'+(c.lu?'<span class="lu">✍️ Last update: <b>'+esc(c.lu)+'</b></span>':'<span class="lu muted">Not updated via app yet</span>')+
+        (S.meta.canSetl?'<button class="btn sm setlbtn" data-setl="'+i+'">🤝 Settlement</button>':'')+
         (S.meta.canAddr?'<button class="btn sm addrbtn" data-addr="'+i+'">📍 Address</button>':'')+
         (S.meta.canEdit?'<button class="btn sm" data-edit="'+i+'">✏️ Update</button>':'')+'</div>'+
     '</div>';
@@ -1277,6 +1445,7 @@
   function bindCards(root,list){
     root.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ openEdit(list[+b.getAttribute('data-edit')]); }; });
     root.querySelectorAll('[data-addr]').forEach(function(b){ b.onclick=function(){ openAddr(list[+b.getAttribute('data-addr')]); }; });
+    root.querySelectorAll('[data-setl]').forEach(function(b){ b.onclick=function(){ openSetl(list[+b.getAttribute('data-setl')]); }; });
   }
 
   /* ---------- edit ---------- */
@@ -1365,6 +1534,221 @@
     if(newSt!==undefined && stKind(newSt)==='WITHDRAWN' && stKind(newSt)!==stKind(val(c,'CURRENT STATUS')) && !wdAuto(c)) askWithdraw(go);
     else go();
   });
+
+  /* ---------- v23: SETTLEMENT / EMI / PTP (admin + us court ke users) ---------- */
+  function money(n){ n=Number(n)||0; return '₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2}); }
+  function addMonthsK(k,n){ var p=parts(k), last=new Date(Date.UTC(p.y,p.m-1+n+1,0)).getUTCDate(); return new Date(Date.UTC(p.y,p.m-1+n,Math.min(p.d,last))).toISOString().slice(0,10); }
+  function amtNum(v){ var n=Number(String(v||'').replace(/[,\s₹]/g,'')); return isFinite(n)?n:NaN; }
+  function loadSetl(){
+    if(!S.meta || !S.meta.canSetl) return;
+    api('setlList',{}).then(applySetl).catch(function(e){ if(!$('pSetl').classList.contains('hide')) $('stList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function applySetl(d){
+    S.setl=d; S.setlBy={};
+    (d.settlements||[]).forEach(function(g){ var k=g.court+'|'+skey(g.cc); (S.setlBy[k]=S.setlBy[k]||[]).push(g); });
+    snapSave(undefined, undefined, d);
+    renderRemind();
+    if(S.data && !$('pCases').classList.contains('hide')) renderCases();
+    if(!$('pSetl').classList.contains('hide')) renderSetlPage();
+    if(!$('mSetl').classList.contains('hide')) paintSetlModal();
+  }
+  function setlOf(c){ return (S.setlBy && S.setlBy[c.court+'|'+skey(val(c,'CC NO'))]) || []; }
+  function nextEmi(g){ for(var i=0;i<g.emis.length;i++) if(g.emis[i].open) return g.emis[i]; return null; }
+  function emiAmt(e){ return e.st==='PTP' && e.pamt ? e.pamt : e.amt; }
+  function setlBadge(c){
+    if(!S.meta || !S.meta.canSetl) return '';
+    var gs=setlOf(c); if(!gs.length) return '';
+    var g=gs.filter(function(x){return !x.done;})[0] || gs[0], e=nextEmi(g);
+    if(!e) return '<div class="sbadge">🤝 Settlement complete ✓ ('+g.paidN+'/'+g.emis.length+' EMI received)</div>';
+    var late=e.days<0;
+    return '<div class="sbadge'+(late?' late':'')+'">🤝 Settlement: '+g.paidN+'/'+g.emis.length+' EMI received · next '+money(emiAmt(e))+' on '+esc(sheetFmt(e.eff))+(e.st==='PTP'?' (PTP)':'')+(late?' · late '+(-e.days)+(e.days===-1?' day':' days'):'')+'</div>';
+  }
+  function dueText(x){
+    if(x.days<0) return (x.st==='PTP'?'PTP broken · ':'Late · ')+(-x.days)+(x.days===-1?' day':' days');
+    if(x.days===0) return 'Today'; if(x.days===1) return 'Tomorrow'; return 'in '+x.days+' days';
+  }
+  function remindRow(x,i){
+    return '<button class="ri'+(x.days<0?' late':x.days===0?' today':'')+'" data-rm="'+i+'"><span class="ic">'+(x.st==='PTP'?'🕒':'💰')+'</span>'+
+      '<span class="tx"><b>'+(x.st==='PTP'?'PTP due':'Payment due')+': CC '+esc(x.cc)+' · '+esc(x.bn)+'</b> · '+money(x.amt)+' on '+esc(sheetFmt(x.eff))+
+      '<span class="sm">'+esc(String(x.court).replace(/ COURT$/,''))+' · EMI '+x.no+' of '+x.n+(x.st==='PTP'&&x.preason?' · reason: '+esc(x.preason):'')+'</span></span>'+
+      '<span class="dd">'+esc(dueText(x))+'</span></button>';
+  }
+  function renderRemind(){
+    var box=$('remind'); if(!box) return;
+    var l=(S.meta&&S.meta.canSetl&&S.setl&&S.setl.remind)||[];
+    if(!l.length){ box.innerHTML=''; return; }
+    var lateN=l.filter(function(x){return x.days<0;}).length, show=S.remAll?l:l.slice(0,4);
+    box.innerHTML='<div class="remind"><div class="rh">💰 Payments due soon · '+l.length+(lateN?' <span style="color:#b91c1c">('+lateN+' late)</span>':'')+
+      '<button class="btn ghost sm" id="remOpen">All settlements →</button></div>'+
+      show.map(remindRow).join('')+
+      (l.length>4?'<button class="more" id="remMore">'+(S.remAll?'Show less':'Show all '+l.length)+'</button>':'')+'</div>';
+    box.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ var x=l[+b.getAttribute('data-rm')]; openSetl(null, x.id); }; });
+    $('remOpen').onclick=function(){ S.stF='soon'; tab('setl'); };
+    if($('remMore')) $('remMore').onclick=function(){ S.remAll=!S.remAll; renderRemind(); };
+  }
+  function emiRow(g,e,act){
+    var late=e.open && e.days<0, stc=e.st==='PAID'?'PAID':late?'LATE':e.st==='PTP'?'PTP':'DUE';
+    var stl={PAID:'Received',LATE:e.st==='PTP'?'PTP broken':'Late',PTP:'PTP',DUE:'Due'}[stc];
+    var sub=[];
+    if(e.st==='PAID') sub.push('Received '+money(e.rcvAmt||e.amt)+' on '+sheetFmt(e.rcvOn));
+    if(e.st==='PTP') sub.push('PTP: '+money(emiAmt(e))+' on '+sheetFmt(e.ptp)+(e.preason?' — '+e.preason:''));
+    if(e.open && e.days!=null) sub.push(dueText(e));
+    if(e.pcount) sub.push('PTP given '+e.pcount+(e.pcount>1?' times':' time')+(e.phist?':\n'+e.phist:''));
+    return '<div class="emi'+(e.st==='PAID'?' paid':'')+'"><span class="no">'+e.no+'/'+e.n+'</span><span class="am">'+money(e.amt)+'</span>'+
+      '<span class="dt">Due '+esc(sheetFmt(e.due))+(sub.length?'<small>'+esc(sub.join(' · '))+'</small>':'')+'</span>'+
+      '<span class="st '+stc+'">'+stl+'</span>'+
+      (act?'<span class="acts">'+(e.open?'<button class="btn sm" data-spay="'+esc(g.id)+'|'+e.no+'">✅ Received</button><button class="btn ghost sm" data-sptp="'+esc(g.id)+'|'+e.no+'">🕒 PTP</button>'
+        : e.st==='PAID'?'<button class="btn ghost sm" data-sundo="'+esc(g.id)+'|'+e.no+'" title="Remove the received tick">↩ Undo</button>':'')+'</span>':'')+
+    '</div>';
+  }
+  function scardHtml(g,act){
+    var tot=g.emis.reduce(function(s,e){return s+e.amt;},0), pct=tot?Math.min(100,Math.round(g.paid*100/tot)):0, cc=courtColor(g.court);
+    return '<div class="scard" style="--cc:'+cc+'"><div class="sh1"><div><div class="cc" style="color:'+cc+'">CC '+esc(g.cc)+'</div><div class="nm">'+esc(g.bn)+(g.fn?' <span style="font-weight:400;color:var(--mut)">'+esc(g.fn)+'</span>':'')+'</div></div>'+
+      '<span class="tag">'+esc(String(g.court).replace(/ COURT$/,''))+'</span></div>'+
+      '<div class="sum"><span>Settlement: <b>'+money(g.total)+'</b></span><span>Received: <b>'+money(g.paid)+'</b> ('+g.paidN+'/'+g.emis.length+' EMI)</span>'+
+        (g.file?'<span>File: <b>'+esc(g.file)+'</b></span>':'')+(g.remark?'<span>Remark: <b>'+esc(g.remark)+'</b></span>':'')+
+        '<span>Added by '+esc(String(g.cby||'').replace(/\s*\([^)]*\)\s*$/,''))+(g.con?' · '+esc(String(g.con).slice(0,10)):'')+'</span></div>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="emis">'+g.emis.map(function(e){ return emiRow(g,e,act); }).join('')+'</div>'+
+      (act&&!g.done?'<div style="text-align:right;margin-top:8px"><button class="btn red sm" data-scancel="'+esc(g.id)+'">✖ Cancel this settlement</button></div>':'')+
+    '</div>';
+  }
+  function findSetl(id){ var l=(S.setl&&S.setl.settlements)||[]; for(var i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null; }
+  function bindSetl(root){
+    var pick=function(b,attr){ var v=b.getAttribute(attr).split('|'), g=findSetl(v[0]); if(!g) return null; var e=g.emis.filter(function(z){return z.no===+v[1];})[0]; return e?{g:g,e:e}:null; };
+    root.querySelectorAll('[data-spay]').forEach(function(b){ b.onclick=function(){ var x=pick(b,'data-spay'); if(x) openPay(x.g,x.e); }; });
+    root.querySelectorAll('[data-sptp]').forEach(function(b){ b.onclick=function(){ var x=pick(b,'data-sptp'); if(x) openPtp(x.g,x.e); }; });
+    root.querySelectorAll('[data-sundo]').forEach(function(b){ b.onclick=function(){
+      var x=pick(b,'data-sundo'); if(!x) return;
+      if(!confirm('Remove the "received" tick from EMI '+x.e.no+' of CC '+x.g.cc+'?')) return;
+      b.disabled=true; api('setlPaid',{id:x.g.id,no:x.e.no,paid:false}).then(function(d){ applySetl(d); toast('↩ EMI '+x.e.no+' marked as not received'); }).catch(function(e){ toast(e.message,true); b.disabled=false; });
+    }; });
+    root.querySelectorAll('[data-scancel]').forEach(function(b){ b.onclick=function(){
+      var g=findSetl(b.getAttribute('data-scancel')); if(!g) return;
+      var why=prompt('Cancel the whole settlement of CC '+g.cc+' ('+money(g.total)+')?\nWrite the reason (e.g. wrong entry):');
+      if(why===null) return;
+      b.disabled=true; api('setlCancel',{id:g.id,reason:why}).then(function(d){ applySetl(d); toast('Settlement cancelled'); }).catch(function(e){ toast(e.message,true); b.disabled=false; });
+    }; });
+  }
+
+  /* settlements page */
+  var ST_F=[['soon','💰 Due soon & late'],['late','⚠️ Late'],['ptp','🕒 PTP'],['run','Running'],['done','✅ Completed'],['all','All']];
+  $('btnStlRefresh').onclick=function(){ loadSetl(); toast('Refreshing…'); };
+  function renderSetlPage(){
+    if(!S.setl){ $('stList').innerHTML='<div class="empty">Loading…</div>'; $('stFilter').innerHTML=''; return; }
+    S.stF=S.stF||'soon'; S.stC=S.stC||'ALL';
+    var all=S.setl.settlements, rd=S.setl.remindDays;
+    var test={
+      soon:function(g){ return g.emis.some(function(e){ return e.open && e.days<=rd; }); },
+      late:function(g){ return g.emis.some(function(e){ return e.open && e.days<0; }); },
+      ptp:function(g){ return g.emis.some(function(e){ return e.open && e.st==='PTP'; }); },
+      run:function(g){ return !g.done; }, done:function(g){ return g.done; }, all:function(){ return true; } };
+    $('stFilter').innerHTML=ST_F.map(function(f){ var n=all.filter(test[f[0]]).length; return '<button class="chip'+(S.stF===f[0]?' on':'')+'" data-sf="'+f[0]+'">'+f[1]+' · <b>'+n+'</b></button>'; }).join('');
+    $('stFilter').querySelectorAll('[data-sf]').forEach(function(b){ b.onclick=function(){ S.stF=b.getAttribute('data-sf'); renderSetlPage(); }; });
+    var l=all.filter(test[S.stF]);
+    var cc={}; l.forEach(function(g){ cc[g.court]=(cc[g.court]||0)+1; }); var cn=Object.keys(cc);
+    if(S.stC!=='ALL' && !cc[S.stC]) S.stC='ALL';
+    $('stCourt').innerHTML = cn.length>1 ? ['ALL'].concat(cn).map(function(n){ return '<button class="chip'+(n==='ALL'?'':' court')+(S.stC===n?' on':'')+'" style="--cc:'+courtColor(n)+'" data-sc="'+esc(n)+'">'+(n==='ALL'?'All courts':'<span class="cdot"></span>'+esc(n.replace(/ COURT$/,''))+' · <b>'+cc[n]+'</b>')+'</button>'; }).join('') : '';
+    $('stCourt').querySelectorAll('[data-sc]').forEach(function(b){ b.onclick=function(){ S.stC=b.getAttribute('data-sc'); renderSetlPage(); }; });
+    l=l.filter(function(g){ return S.stC==='ALL'||g.court===S.stC; });
+    var nx=function(g){ var e=nextEmi(g); return e?e.eff:'9999'; };
+    l.sort(function(p,q){ return nx(p).localeCompare(nx(q)); });
+    $('stSum').textContent=l.length+' settlement'+(l.length===1?'':'s');
+    $('stList').innerHTML=l.length?l.map(function(g){ return scardHtml(g,true); }).join(''):'<div class="empty"><div class="ic">🤝</div>No settlements here.</div>';
+    bindSetl($('stList'));
+  }
+
+  /* settlement of one case (modal) */
+  function openSetl(c, gid){
+    if(!S.meta.canSetl) return;
+    S.slCase=c; S.slGid=gid||null;
+    $('slErr').textContent=''; $('slTotal').value=''; $('slN').value='1'; $('slRemark').value='';
+    $('slFirst').value=addMonthsK(S.meta.today,1); S.slManual=false;
+    paintSetlModal(true);
+    $('mSetl').classList.remove('hide');
+  }
+  function paintSetlModal(first){
+    var c=S.slCase, gs;
+    if(c){ gs=setlOf(c); $('slTitle').textContent='🤝 Settlement · CC '+(val(c,'CC NO')||'—'); $('slMeta').textContent=[val(c,'BORROWER NAME'),val(c,'FATHER NAME'),c.court].filter(Boolean).join(' · '); }
+    else { var g=findSetl(S.slGid); gs=g?[g]:[]; $('slTitle').textContent='🤝 Settlement · CC '+(g?g.cc:''); $('slMeta').textContent=g?[g.bn,g.fn,g.court].filter(Boolean).join(' · '):'This settlement is no longer open.'; }
+    $('slExisting').innerHTML=gs.map(function(g){ return scardHtml(g,true); }).join('');
+    bindSetl($('slExisting'));
+    var hasOpen=gs.some(function(g){return !g.done;});
+    if(first){ $('fSetl').classList.toggle('hide', !c || hasOpen); if(c && !hasOpen) buildSetlTable(); }
+    $('slNewBtn').classList.toggle('hide', !c || !$('fSetl').classList.contains('hide'));
+    $('slCloseOnly').classList.toggle('hide', !$('fSetl').classList.contains('hide'));
+  }
+  $('slNewBtn').onclick=function(){ $('fSetl').classList.remove('hide'); $('slNewBtn').classList.add('hide'); $('slCloseOnly').classList.add('hide'); buildSetlTable(); };
+  function buildSetlTable(){
+    var n=Math.max(1,Math.min(120,parseInt($('slN').value,10)||1)), tot=amtNum($('slTotal').value), first=$('slFirst').value;
+    var base = tot>0 ? Math.floor(tot/n) : 0, h='<tr><th>EMI</th><th>Amount (₹)</th><th>Due date</th></tr>';
+    for(var i=0;i<n;i++){
+      var amt = tot>0 ? (i===n-1 ? Math.round((tot-base*(n-1))*100)/100 : base) : '';
+      h+='<tr><td><b>'+(i+1)+'</b></td><td><input type="text" inputmode="numeric" data-sa="'+i+'" value="'+amt+'"></td><td><input type="date" data-sd="'+i+'" value="'+(first?addMonthsK(first,i):'')+'"></td></tr>';
+    }
+    $('slTable').innerHTML=h;
+    $('slTable').querySelectorAll('input').forEach(function(x){ x.addEventListener('input', setlCheck); });
+    setlCheck();
+  }
+  function setlCheck(){
+    var tot=amtNum($('slTotal').value), sum=0;
+    $('slTable').querySelectorAll('[data-sa]').forEach(function(x){ var v=amtNum(x.value); if(v>0) sum+=v; });
+    if(!(tot>0)){ $('slCheck').textContent='Enter the total amount, number of EMIs and first date — the EMI list fills itself.'; return; }
+    $('slCheck').innerHTML = Math.abs(sum-tot)<0.01 ? '✅ EMIs add up to '+money(tot) : '⚠️ EMIs add up to <b>'+money(sum)+'</b>, but the settlement is <b>'+money(tot)+'</b>.';
+  }
+  ['slTotal','slN','slFirst'].forEach(function(id){ $(id).addEventListener('input', buildSetlTable); $(id).addEventListener('change', buildSetlTable); });
+  $('fSetl').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var c=S.slCase; if(!c) return;
+    var emis=[];
+    $('slTable').querySelectorAll('[data-sa]').forEach(function(x){ var i=x.getAttribute('data-sa'); emis.push({amt:x.value, due:$('slTable').querySelector('[data-sd="'+i+'"]').value}); });
+    var b=$('slSave'); b.disabled=true; b.innerHTML='<span class="spin"></span> Saving…'; $('slErr').textContent='';
+    api('setlAdd',{r:c.r, fp:c.fp, total:$('slTotal').value, emis:emis, remark:$('slRemark').value}).then(function(d){
+      $('fSetl').classList.add('hide'); applySetl(d); paintSetlModal(); toast('Settlement saved ✅ ('+emis.length+' EMI)');
+    }).catch(function(e){ $('slErr').textContent=e.message; }).then(function(){ b.disabled=false; b.textContent='Save settlement'; });
+  });
+
+  /* EMI received */
+  function openPay(g,e){
+    S.py={g:g,e:e};
+    $('pyTitle').textContent='✅ EMI '+e.no+' of '+e.n+' received';
+    $('pyMeta').textContent='CC '+g.cc+' · '+g.bn+' · due '+sheetFmt(e.eff);
+    $('pyAmt').value=emiAmt(e); $('pyOn').value=S.meta.today; $('pyErr').textContent='';
+    $('mPay').classList.remove('hide');
+  }
+  $('pyCancel').onclick=function(){ $('mPay').classList.add('hide'); };
+  $('pyOk').onclick=function(){
+    var x=S.py, b=this; b.disabled=true; $('pyErr').textContent='';
+    api('setlPaid',{id:x.g.id, no:x.e.no, paid:true, amt:$('pyAmt').value, on:$('pyOn').value}).then(function(d){
+      $('mPay').classList.add('hide'); applySetl(d); toast('✅ EMI '+x.e.no+' received — CC '+x.g.cc);
+    }).catch(function(e){ $('pyErr').textContent=e.message; }).then(function(){ b.disabled=false; });
+  };
+
+  /* PTP */
+  function openPtp(g,e){
+    S.pt={g:g,e:e};
+    $('ptTitle').textContent='🕒 EMI '+e.no+' of '+e.n+' not paid — PTP';
+    $('ptMeta').textContent='CC '+g.cc+' · '+g.bn+' · '+money(emiAmt(e))+' due '+sheetFmt(e.eff)+(e.pcount?' · PTP given '+e.pcount+' time(s) before':'');
+    $('ptReason').value=''; $('ptDate').value=''; $('ptAmt').value=emiAmt(e); $('ptShift').checked=false; $('ptErr').textContent='';
+    $('ptQuick').innerHTML=(S.meta.ptpReasons||[]).map(function(r){ return '<button type="button" data-pr="'+esc(r)+'">'+esc(r)+'</button>'; }).join('');
+    $('ptQuick').querySelectorAll('[data-pr]').forEach(function(b){ b.onclick=function(){ $('ptReason').value=b.getAttribute('data-pr'); }; });
+    ptHint(); $('mPtp').classList.remove('hide');
+  }
+  function ptHint(){
+    var x=S.pt; if(!x) return;
+    var later=x.g.emis.filter(function(z){ return z.no>x.e.no && z.st==='DUE'; });
+    $('ptHint').textContent = !later.length ? 'This is the last open EMI.' : $('ptShift').checked
+      ? later.length+' later EMI'+(later.length>1?'s':'')+' will move one month ahead ('+later.map(function(z){ return sheetFmt(z.due)+' → '+sheetFmt(addMonthsK(z.due,1)); }).join(', ')+').'
+      : 'Later EMIs stay on their dates ('+later.map(function(z){ return sheetFmt(z.due); }).join(', ')+').';
+  }
+  $('ptShift').onchange=ptHint;
+  $('ptCancel').onclick=function(){ $('mPtp').classList.add('hide'); };
+  $('ptOk').onclick=function(){
+    var x=S.pt, b=this; b.disabled=true; $('ptErr').textContent='';
+    api('setlPtp',{id:x.g.id, no:x.e.no, date:$('ptDate').value, amt:$('ptAmt').value, reason:$('ptReason').value, shift:$('ptShift').checked}).then(function(d){
+      $('mPtp').classList.add('hide'); applySetl(d); toast('🕒 PTP saved for '+sheetFmt($('ptDate').value)+(d.moved?' · '+d.moved+' later EMI moved':''));
+    }).catch(function(e){ $('ptErr').textContent=e.message; }).then(function(){ b.disabled=false; });
+  };
 
   /* ---------- v22: ADDRESS (Summon staff + admin likh sakte hain, sab dekh sakte hain) ---------- */
   function openAddr(c){
@@ -1543,13 +1927,13 @@
     var fields={ 'COURT NAME':$('aCourt').value, 'CC NO':$('aCC').value, 'FILE NO':$('aFile').value,
       'BORROWER NAME':$('aBorrower').value, 'FATHER NAME':$('aFather').value, 'AR/ADVOCATE':$('aAdv').value,
       'JUDGE CODE':$('aJCode').value, 'CURRENT STATUS':$('aSt').value, 'STATUS REMARK':$('aRemark').value,
-      'PREVIOUS DATE':$('aPrev').value, 'NEXT DATE':$('aNext').value, 'FILLING DATE':$('aFiling').value };
+      'PREVIOUS DATE':$('aPrev').value, 'NEXT DATE':$('aNext').value, 'FILLING DATE':$('aFiling').value, 'ADDRESS':$('aAddrNew').value };
     var b=$('aSave'); b.disabled=true; b.innerHTML='<span class="spin"></span> Adding…';
     api('addCase',{fields:fields, force:!!force}).then(function(r){
       if(r.duplicate){ if(confirm(r.msg)) return saveAdd(true); return; }
       toast('Case added ✅ (sheet row '+r.row+')');
       S.dirty=true; S.form=null; S.dc={};
-      ['aCC','aFile','aBorrower','aFather','aRemark','aPrev','aFiling'].forEach(function(id){ $(id).value=''; });
+      ['aCC','aFile','aBorrower','aFather','aRemark','aPrev','aFiling','aAddrNew'].forEach(function(id){ $(id).value=''; });
       $('aCC').focus();
     }).catch(function(e){ $('aErr').textContent=e.message; })
       .then(function(){ b.disabled=false; b.textContent='➕ Add case to sheet'; });
@@ -1790,9 +2174,9 @@
   };
 
   /* ---------- modals ---------- */
-  function closeModals(){ ['mEdit','mUser','mAddr'].forEach(function(m){ $(m).classList.add('hide'); }); }
+  function closeModals(){ ['mEdit','mUser','mAddr','mSetl','mPay','mPtp'].forEach(function(m){ $(m).classList.add('hide'); }); }
   document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=closeModals; });
-  ['mEdit','mUser','mAddr'].forEach(function(m){ $(m).addEventListener('click', function(ev){ if(ev.target===this) closeModals(); }); });
+  ['mEdit','mUser','mAddr','mSetl'].forEach(function(m){ $(m).addEventListener('click', function(ev){ if(ev.target===this) closeModals(); }); });
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape') closeModals(); });
 
   boot();
