@@ -259,6 +259,16 @@
   .qlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
   .mc{background:#fff;border-radius:13px;box-shadow:var(--sh);border-left:5px solid var(--c);padding:10px 12px 8px}
   .mc.done{opacity:.8}
+  /* v22: halka golden tarazu (nyay) - har cube / card ke peeche */
+  .mc,.card{position:relative;isolation:isolate}
+  .mc::before,.card::before{content:"";position:absolute;right:12px;top:50%;width:128px;height:128px;margin-top:-64px;z-index:-1;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f3d27a%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23c9971c%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a6510%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22none%22 stroke=%22url(%23g)%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M100 30v138%22/%3E%3Cpath d=%22M34 52q66-14 132 0%22/%3E%3Cpath d=%22M42 54 20 112M42 54l22 58M158 54l-22 58M158 54l22 58%22/%3E%3Cpath d=%22M14 112q28 26 56 0z%22 fill=%22url(%23g)%22 fill-opacity=%22.35%22/%3E%3Cpath d=%22M130 112q28 26 56 0z%22 fill=%22url(%23g)%22 fill-opacity=%22.35%22/%3E%3Cpath d=%22M70 182h60M80 168h40%22/%3E%3C/g%3E%3Ccircle cx=%22100%22 cy=%2224%22 r=%229%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22100%22 cy=%2252%22 r=%225%22 fill=%22url(%23g)%22/%3E%3C/svg%3E") center/contain no-repeat;opacity:.2}
+  .card::before{width:170px;height:170px;margin-top:-85px;right:24px;opacity:.16}
+  .mkv .addr,.kv .addr{white-space:pre-line}
+  .addrbtn{background:#fff7e6;color:#92400e;border:1px solid #f5d08a}
+  .pc .addr{font-size:12.5px;color:var(--ink2);margin-top:4px;white-space:pre-line;background:#fffbeb;border-radius:8px;padding:5px 8px;border:1px dashed #f5d08a}
+  .pc .addr.none{background:none;border:none;padding:0;color:var(--mut);font-style:italic}
+  .pc .aedit{margin-top:6px}
   .mt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
   .mcc{font-weight:800;font-size:14px}
   .mbn{font-weight:700;font-size:13px;color:var(--ink2)}
@@ -359,7 +369,9 @@
   .hlist div{padding:3px 0;border-top:1px dashed var(--line)}
   .hlist div span{display:inline-block;min-width:74px;font-weight:800;color:#b45309}
   .hlist div.obs{color:var(--mut)} .hlist div.obs span{color:var(--mut)}
-  @media (max-width:560px){ .cday .hol{background:none;padding:0;font-size:13px} .cday .hol .ht{display:none} }
+  .cday .off{font-size:10px;font-weight:800;color:#dc2626;line-height:1.2}
+  .cday.hday{background:#fffbeb;border-color:#fcd34d}
+  @media (max-width:560px){ .cday .hol{background:none;padding:0;font-size:8.5px;line-height:1.15;-webkit-line-clamp:3} .cday .hol .hi{display:none} .cday .off{font-size:8.5px} }
   @media (max-width:560px){ .cday{min-height:62px;padding:4px;border-radius:9px} .cday .tot{font-size:11.5px;padding:0 6px} .cday .cs{display:none} .calgrid{gap:4px} }
 
   /* court theme (jab user ko ek hi court mila ho) */
@@ -689,6 +701,25 @@
   </div>
 </div>
 
+<!-- v22: address modal -->
+<div class="ov hide" id="mAddr">
+  <div class="sheet">
+    <h2 id="aTitle">📍 Address</h2>
+    <div class="meta" id="aMeta"></div>
+    <form id="fAddr" autocomplete="off">
+      <label for="aAddr">Address of the accused</label>
+      <textarea id="aAddr" rows="5" placeholder="H.No, street, village / sector, city, PIN"></textarea>
+      <div class="quick"><button type="button" id="aAddMore">➕ Add another address</button></div>
+      <div class="hint">Two or more addresses? Put each one on a new line — all stay in one cell of the ADDRESS tab. Leave blank to remove the address.</div>
+      <div class="err" id="aErr2"></div>
+      <div class="row2">
+        <button type="button" class="btn ghost" id="aCancel2">Cancel</button>
+        <button class="btn" id="aSave2">Save address</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- user modal -->
 <div class="ov hide" id="mUser">
   <div class="sheet">
@@ -701,12 +732,11 @@
       <label id="uPL">Password</label>
       <input type="text" id="uP" autocomplete="new-password" placeholder="min. 6 characters">
       <label>Role</label>
-      <select id="uR"><option value="user">User (allotted courts only)</option><option value="viewer">Viewer (view only · all courts)</option><option value="admin">Admin (all courts + manage IDs)</option></select>
+      <select id="uR"><option value="user">User (allotted courts only)</option><option value="proc">📮 Summon staff (all courts · no case update · writes address)</option><option value="viewer">Viewer (view only · all courts)</option><option value="admin">Admin (all courts + manage IDs)</option></select>
       <div id="uCourtsWrap">
         <label>Courts allotted</label>
         <div class="checks" id="uCourts"></div>
       </div>
-      <label class="sw"><input type="checkbox" id="uProc"> 📮 Prepares Summon / Warrant (Summon, BW, NBW, 82, 83 — for allotted courts)</label>
       <label class="sw"><input type="checkbox" id="uA" checked> ID is active (untick to disable)</label>
       <div class="err" id="uErr"></div>
       <div class="row2">
@@ -1109,13 +1139,16 @@
       '<div class="mt"><div><div class="mcc" style="color:'+cc+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="mbn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+
         (c._done?'<span class="tag ok">✓ Updated</span>':'')+'</div>'+
       '<div class="mkv">'+
-        f('File no',val(c,'FILE NO'))+f('Father name',val(c,'FATHER NAME'))+
+        f('Father name',val(c,'FATHER NAME'))+f('File no',val(c,'FILE NO'))+
+        f('📍 Address',val(c,'ADDRESS'),'wide addr')+
         '<div><span>Previous status</span>'+pill(prev,true)+'</div><div><span>Current status</span>'+pill(cur)+'</div>'+
         f('Status remark',val(c,'STATUS REMARK'),'wide')+
         f('Previous date',val(c,'PREVIOUS DATE'))+f('Next date',val(c,'NEXT DATE'),'hl')+
         f('Court',val(c,'COURT NAME')||c.court)+f('Judge',val(c,'JUDGE NAME')||c.judge)+
       '</div>'+
-      (view?'':'<div class="mact"><button class="btn sm" data-qedit="'+i+'">✏️ Update</button></div>')+'</div>';
+      ((view||(!S.meta.canEdit&&!S.meta.canAddr))?'':'<div class="mact">'+
+        (S.meta.canAddr?'<button class="btn sm addrbtn" data-qaddr="'+i+'">📍 Address</button>':'')+
+        (S.meta.canEdit?'<button class="btn sm" data-qedit="'+i+'" style="margin-left:6px">✏️ Update</button>':'')+'</div>')+'</div>';
   }
   function renderCubes(){
     var d=S.data, sm=(d&&d.summary)||[];
@@ -1134,6 +1167,7 @@
     $('side').innerHTML='<div class="cubes">'+h+'</div>'; $('cubesM').innerHTML=h;
     [$('side'),$('cubesM')].forEach(function(root){
       root.querySelectorAll('[data-qedit]').forEach(function(b){ b.onclick=function(){ openEdit(all[+b.getAttribute('data-qedit')]); }; });
+      root.querySelectorAll('[data-qaddr]').forEach(function(b){ b.onclick=function(){ openAddr(all[+b.getAttribute('data-qaddr')]); }; });
       root.querySelectorAll('[data-alls]').forEach(function(b){ b.onclick=function(){ openStatus('ALL', b.getAttribute('data-alls')); }; });
     });
   }
@@ -1226,7 +1260,8 @@
     return '<div class="card'+(c._done?' done':'')+'" style="--cc:'+courtColor(c.court)+'">'+'<div class="ctop"></div>'+
       '<div class="top"><div><div class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="bn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+tag+'</div>'+
       '<div class="kv">'+
-        f('File no','FILE NO')+ f('AR / Advocate','AR/ADVOCATE')+
+        f('Father name','FATHER NAME')+ f('File no','FILE NO')+ f('AR / Advocate','AR/ADVOCATE')+
+        f('📍 Address','ADDRESS','wide addr')+
         (showDate? f('Judge','JUDGE NAME') : f('Judge code','JUDGE CODE'))+ f('Previous date','PREVIOUS DATE')+
         '<div class="wide"><span>Status</span>'+(prev?pill(prev,true)+'<span class="arrow">→</span>':'')+pill(cur)+'</div>'+
         f('Remark','STATUS REMARK','wide')+
@@ -1234,12 +1269,14 @@
         (showDate? f('Court','COURT NAME') : '')+
       '</div>'+
       '<div class="act">'+(c.lu?'<span class="lu">✍️ Last update: <b>'+esc(c.lu)+'</b></span>':'<span class="lu muted">Not updated via app yet</span>')+
-        '<button class="btn sm" data-edit="'+i+'">✏️ Update</button></div>'+
+        (S.meta.canAddr?'<button class="btn sm addrbtn" data-addr="'+i+'">📍 Address</button>':'')+
+        (S.meta.canEdit?'<button class="btn sm" data-edit="'+i+'">✏️ Update</button>':'')+'</div>'+
     '</div>';
   }
 
   function bindCards(root,list){
     root.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ openEdit(list[+b.getAttribute('data-edit')]); }; });
+    root.querySelectorAll('[data-addr]').forEach(function(b){ b.onclick=function(){ openAddr(list[+b.getAttribute('data-addr')]); }; });
   }
 
   /* ---------- edit ---------- */
@@ -1328,6 +1365,50 @@
     if(newSt!==undefined && stKind(newSt)==='WITHDRAWN' && stKind(newSt)!==stKind(val(c,'CURRENT STATUS')) && !wdAuto(c)) askWithdraw(go);
     else go();
   });
+
+  /* ---------- v22: ADDRESS (Summon staff + admin likh sakte hain, sab dekh sakte hain) ---------- */
+  function openAddr(c){
+    if(!S.meta.canAddr) return;
+    S.addrCase=c;
+    $('aTitle').textContent='📍 Address · CC '+(val(c,'CC NO')||'—');
+    $('aMeta').textContent=[val(c,'BORROWER NAME'), val(c,'FATHER NAME'), c.court].filter(Boolean).join(' · ');
+    $('aAddr').value=val(c,'ADDRESS')||''; $('aErr2').textContent='';
+    $('mAddr').classList.remove('hide');
+    setTimeout(function(){ $('aAddr').focus(); },50);
+  }
+  $('aAddMore').onclick=function(){
+    var t=$('aAddr'), v=t.value.replace(/\s+$/,'');
+    var n=v ? v.split('\n').filter(function(l){return l.trim();}).length : 0;
+    if(n===1 && !/^\s*1\)/.test(v)) v='1) '+v.trim();
+    t.value=(v?v+'\n':'')+(n+1)+') '; t.focus();
+  };
+  $('fAddr').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var c=S.addrCase; if(!c) return;
+    var nv=$('aAddr').value, cur=val(c,'ADDRESS')||'';
+    var clean=function(x){ return String(x||'').replace(/\r/g,'').split('\n').map(function(l){return l.replace(/\s+/g,' ').trim();}).filter(Boolean).join('\n'); };
+    if(clean(nv)===clean(cur)){ $('mAddr').classList.add('hide'); toast('Nothing changed'); return; }
+    var b=$('aSave2'); b.disabled=true; b.innerHTML='<span class="spin"></span> Save…';
+    api('saveAddr',{r:c.r, fp:c.fp, addr:nv, orig:cur}).then(function(res){
+      var nc=res.case;
+      replaceAddr(c,nc);
+      if(res.conflict){ S.addrCase=nc; $('aAddr').value=val(nc,'ADDRESS')||''; $('aErr2').textContent=res.msg; return; }
+      $('mAddr').classList.add('hide'); toast('Address saved ✅');
+    }).catch(function(e){ $('aErr2').textContent=e.message; })
+      .then(function(){ b.disabled=false; b.textContent='Save address'; });
+  });
+  $('aCancel2').onclick=function(){ $('mAddr').classList.add('hide'); };
+  /** sirf address badla: har list me is case ka address naya karo (Update ka "✓" nahi lagta) */
+  function replaceAddr(old,nc){
+    var ai=colIdx('ADDRESS'), a=val(nc,'ADDRESS')||'', ck=skey(val(old,'CC NO'));
+    var fix=function(z){ if(z.court===old.court && skey(val(z,'CC NO'))===ck){ z.v[ai]=a; z.e[ai]=a; } };
+    [S.data&&S.data.cases, S.search, S.pend&&S.pend.cases, S.proc&&S.proc.cases, S.va&&S.va.cases].forEach(function(arr){ if(arr) arr.forEach(fix); });
+    S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
+    if(S.data && !$('pCases').classList.contains('hide')) renderCases();
+    if(S.search && !$('pSearch').classList.contains('hide')) renderSearch();
+    if(S.pend && !$('pPending').classList.contains('hide')) renderPending();
+    if(S.proc && !$('pProc').classList.contains('hide')) renderProc();
+  }
 
   /* ---------- WITHDRAWAL ka kaaran ---------- */
   function wdAuto(c){ return stKind(val(c,'CURRENT STATUS'))==='FORWITHDRAW' && skey(val(c,'PREVIOUS STATUS'))==='SETTLED'; }
@@ -1517,11 +1598,14 @@
     var tot=0, days=0;
     for(var dd=1; dd<=nd; dd++){
       var k=d.month+'-'+('0'+dd).slice(-2), x=d.days[k], sun=(lead+dd-1)%7===6;
+      var hl=(d.holidays||{})[k]||[], hreal=hl.filter(function(h){return !h.o;});
       if(x){ tot+=x.t; days++; }
-      h+='<button class="cday'+(sun?' sun':'')+(k===d.today?' today':'')+(x?'':' none')+'" data-day="'+k+'">'+
+      h+='<button class="cday'+(sun?' sun':'')+(hreal.length&&!sun?' hday':'')+(k===d.today?' today':'')+(x?'':' none')+'" data-day="'+k+'">'+
         '<span class="dn">'+dd+'</span>'+(x?'<span class="tot">'+x.t+'</span>':'')+
         (x&&x.p&&k<=d.today?'<span class="pend" title="Pending">⏳'+x.p+'</span>':'')+
-        ((d.holidays||{})[k]?'<span class="hol'+(d.holidays[k].every(function(h){return h.o;})?' obs':'')+'" title="'+esc(d.holidays[k].map(function(h){return h.n;}).join(', '))+'">🎉<span class="ht"> '+esc(d.holidays[k][0].n)+'</span></span>':'')+
+        (sun?'<span class="off">Sunday – Holiday</span>':'')+
+        (hreal.length?'<span class="hol" title="'+esc(hreal.map(function(h){return h.n;}).join(', '))+'"><span class="hi">🎉 </span>'+esc(hreal.map(function(h){return h.n;}).join(', '))+(sun?'':' – Holiday')+'</span>':
+          hl.length?'<span class="hol obs" title="'+esc(hl.map(function(h){return h.n;}).join(', '))+'"><span class="hi">🎉 </span>'+esc(hl[0].n)+'</span>':'')+
         (x?'<span class="cs">'+Object.keys(x.c).map(function(c){ return '<span style="--cc:'+courtColor(c)+'">'+esc(c.replace(/ COURT$/,'').slice(0,3))+' '+x.c[c]+'</span>'; }).join('')+'</span>':'')+
         '</button>';
     }
@@ -1572,11 +1656,14 @@
         '<div class="body"><div class="l1">'+pill(c.pst)+'<span class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO'))+'</span>'+
           '<span class="tag court" style="margin-left:auto;--cc:'+courtColor(c.court)+'">'+esc(c.court.replace(/ COURT$/,''))+'</span></div>'+
         '<div class="nm">'+esc(val(c,'BORROWER NAME'))+(val(c,'FATHER NAME')?' <span style="font-weight:400;color:var(--mut)">'+esc(val(c,'FATHER NAME'))+'</span>':'')+'</div>'+
+        (val(c,'ADDRESS')?'<div class="addr">📍 '+esc(val(c,'ADDRESS'))+'</div>':'<div class="addr none">📍 No address yet</div>')+
         '<div class="meta"><span>Order: <b>'+esc(sheetFmt(c.pod))+'</b></span><span>'+(done?'Next date then':'Next date')+': <b class="'+(c.late&&!done?'late':'')+'">'+esc((done?c.pnext:val(c,'NEXT DATE'))||'—')+'</b>'+(c.late&&!done?' <span class="late">(date reached!)</span>':'')+'</span>'+
           '<span>File: <b>'+esc(val(c,'FILE NO'))+'</b></span><span>AR: <b>'+esc(val(c,'AR/ADVOCATE'))+'</b></span><span>Judge: <b>'+esc(c.judge)+'</b></span></div>'+
         (done&&c.pd?'<div class="by">✅ Done: '+esc(c.pd.by)+' · '+esc(c.pd.time)+'</div>':'')+
+        (S.meta.canAddr&&c.r?'<div class="aedit"><button class="btn sm addrbtn" data-paddr="'+i+'">📍 '+(val(c,'ADDRESS')?'Edit address':'Add address')+'</button></div>':'')+
         '</div></div>';
     }).join('');
+    $('pcList').querySelectorAll('[data-paddr]').forEach(function(b){ b.onclick=function(){ openAddr(list[+b.getAttribute('data-paddr')]); }; });
     $('pcList').querySelectorAll('.tick').forEach(function(t){
       t.onchange=function(){
         var c=list[+t.getAttribute('data-i')]; t.disabled=true;
@@ -1605,7 +1692,7 @@
     var sel=$('rCourt');
     if(!sel.options.length){
       var cs=S.meta.courts||[];
-      sel.innerHTML=(cs.length>1?'<option value="ALL">All ('+(S.meta.user.role==='admin'?'all courts':'my courts')+')</option>':'')+
+      sel.innerHTML=(cs.length>1?'<option value="ALL">All ('+((S.meta.user.role==='admin'||S.meta.user.role==='proc')?'all courts':'my courts')+')</option>':'')+
         cs.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
       var t=S.meta.today;
       $('rCauseDate').value=t; $('rFrom').value=t; $('rTo').value=addDays(t,6);
@@ -1657,8 +1744,7 @@
       return '<div class="ucard'+(u.active?'':' off')+'" data-u="'+i+'">'+
         '<div class="av">'+esc((u.name||u.u).charAt(0).toUpperCase())+'</div>'+
         '<div style="flex:1;min-width:0"><div class="nm">'+esc(u.name)+' <span class="sm">@'+esc(u.u)+'</span></div>'+
-        '<div class="sm">'+(u.role==='admin'?'<span class="badge adm">ADMIN</span>all courts':u.role==='viewer'?'<span class="badge" style="background:#e0f2fe;color:#0369a1">👁 VIEWER</span>view only · all courts':u.courts.map(function(c){return '<span class="badge court" style="--cc:'+courtColor(c)+'">'+esc(c.replace(/ COURT$/,''))+'</span>';}).join(''))+
-        (u.proc?' <span class="badge" style="background:#fee2e2;color:#b91c1c">📮 SUMMON/WARRANT</span>':'')+
+        '<div class="sm">'+(u.role==='admin'?'<span class="badge adm">ADMIN</span>all courts':u.role==='viewer'?'<span class="badge" style="background:#e0f2fe;color:#0369a1">👁 VIEWER</span>view only · all courts':u.role==='proc'?'<span class="badge" style="background:#fee2e2;color:#b91c1c">📮 SUMMON STAFF</span>all courts · no case update · can write address':u.courts.map(function(c){return '<span class="badge court" style="--cc:'+courtColor(c)+'">'+esc(c.replace(/ COURT$/,''))+'</span>';}).join(''))+
         (u.active?'':' · <b>BAND</b>')+'</div>'+
         '<div class="sm">Last login: '+(last?last.getDate()+' '+MON[last.getMonth()]+' '+String(last.getHours()).padStart(2,'0')+':'+String(last.getMinutes()).padStart(2,'0'):'never')+'</div></div>'+
         '<button class="btn ghost sm">Edit</button></div>';
@@ -1666,7 +1752,7 @@
     $('uList').querySelectorAll('[data-u]').forEach(function(el){ el.onclick=function(){ openUser(S.users[+el.getAttribute('data-u')]); }; });
   }
   $('btnNewUser').onclick=function(){ openUser(null); };
-  function roleUi(){ var r=$('uR').value; $('uCourtsWrap').classList.toggle('hide', r!=='user'); $('uProc').closest('label').classList.toggle('hide', r!=='user'); }
+  function roleUi(){ var r=$('uR').value; $('uCourtsWrap').classList.toggle('hide', r!=='user'); }
   $('uR').onchange=roleUi;
 
   function openUser(u){
@@ -1677,7 +1763,6 @@
     $('uP').value=''; $('uPL').textContent=u?'New password (leave blank to keep current)':'Password';
     $('uR').value=u?u.role:'user'; roleUi();
     $('uA').checked=u?u.active:true;
-    $('uProc').checked=!!(u&&u.proc);
     var courts=S.courts.slice(); if(u) u.courts.forEach(function(c){ if(courts.indexOf(c)<0) courts.push(c); });
     $('uCourts').innerHTML=courts.map(function(c,i){
       return '<label><input type="checkbox" value="'+esc(c)+'"'+(u&&u.courts.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>';
@@ -1692,7 +1777,7 @@
     var u=S.editingUser;
     var courts=[].map.call($('uCourts').querySelectorAll('input:checked'), function(x){ return x.value; });
     var b=$('uSave'); b.disabled=true;
-    api('saveUser',{ isNew:!u, u:u?u.u:$('uU').value, name:$('uN').value, pw:$('uP').value, role:$('uR').value, courts:courts, active:$('uA').checked, proc:$('uProc').checked })
+    api('saveUser',{ isNew:!u, u:u?u.u:$('uU').value, name:$('uN').value, pw:$('uP').value, role:$('uR').value, courts:courts, active:$('uA').checked })
       .then(function(r){ S.users=r.users; S.courts=r.courts; renderUsers(); closeModals(); toast(u?'ID updated ✅':'New ID created ✅  Share the username and password with the user'); })
       .catch(function(e){ $('uErr').textContent=e.message; })
       .then(function(){ b.disabled=false; });
@@ -1705,9 +1790,9 @@
   };
 
   /* ---------- modals ---------- */
-  function closeModals(){ ['mEdit','mUser'].forEach(function(m){ $(m).classList.add('hide'); }); }
+  function closeModals(){ ['mEdit','mUser','mAddr'].forEach(function(m){ $(m).classList.add('hide'); }); }
   document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=closeModals; });
-  ['mEdit','mUser'].forEach(function(m){ $(m).addEventListener('click', function(ev){ if(ev.target===this) closeModals(); }); });
+  ['mEdit','mUser','mAddr'].forEach(function(m){ $(m).addEventListener('click', function(ev){ if(ev.target===this) closeModals(); }); });
   document.addEventListener('keydown', function(ev){ if(ev.key==='Escape') closeModals(); });
 
   boot();
