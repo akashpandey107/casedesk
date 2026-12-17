@@ -400,6 +400,12 @@
   nav#drawer button.on{background:color-mix(in srgb,var(--th,#3b3f8f) 12%,#fff);color:var(--th,#3b3f8f);box-shadow:inset 4px 0 0 var(--th,#3b3f8f)}
   nav#drawer button.hide{display:none}
   nav#drawer .dout{color:#b91c1c;border-top:1px solid var(--line);border-radius:0;margin-top:6px}
+  /* v26: back button */
+  .prow{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+  .prow .ptitle{margin:0;min-width:0}
+  .backbtn{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);background:#fff;color:var(--th,var(--ink));border-radius:11px;padding:7px 14px 7px 11px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:var(--sh)}
+  .backbtn:hover{background:#f6f7fb}
+  .backbtn.hide{display:none}
   .ptitle{font-weight:800;font-size:19px;margin:4px 2px 12px;color:var(--th,var(--ink))}
 
   /* calendar */
@@ -569,7 +575,7 @@
       <input type="search" id="sQ" placeholder="CC no, file no, name, advocate…" aria-label="Search cases">
       <button class="btn sm">Search</button>
     </form>
-    <div class="ptitle" id="ptitle">📅 Cases</div>
+    <div class="prow"><button type="button" class="backbtn hide" id="btnBack" title="Go back to the previous page">← Back</button><div class="ptitle" id="ptitle">📅 Cases</div></div>
     <!-- calendar -->
     <div id="pCal" class="hide">
       <div class="calbar">
@@ -1122,14 +1128,14 @@
     var saved = sGet('cap_date');
     S.date = meta.today;
     if(saved && saved.slice(11)===meta.today) S.date = saved.slice(0,10);   // aaj ke din chuni date yaad rakho
-    tab('cases');
+    navReset(); tab('cases');
     if(viewer){ S.va=null; loadCases(); }
     else if(first && first.date===S.date){ S.data=first; S.dc[S.date]=first; paintDate(); renderCases(); }
     else loadCases();
     if(meta.canSetl && !S.fromSnap) loadSetl();
   }
 
-  function logoutLocal(){ S.token=null; S.meta=null; S.setl=null; sSet('cap_token',null); sSet('cap_snap',null); closeModals(); show('vLogin'); }
+  function logoutLocal(){ S.token=null; S.meta=null; S.setl=null; sSet('cap_token',null); sSet('cap_snap',null); closeModals(); $('mWd').classList.add('hide'); document.body.classList.remove('menu'); show('vLogin'); navReset(); navSync(); }
 
   /* v23: tez khulna - aaj ka data phone me (sirf aaj ke din tak kaam ka) */
   function istToday(){ return new Date(Date.now()+330*60000).toISOString().slice(0,10); }
@@ -1177,7 +1183,124 @@
   $('btnOut').onclick=function(){ api('logout').catch(function(){}); logoutLocal(); };
 
   /* ---------- tabs ---------- */
+  /* ---------- v26: BACK ----------
+     NV.p  = khule hue page, usi kram me (aakhri = abhi wala). Khula box / menu bhi ek kadam hai.
+     Phone / browser ka back: har kadam ke liye browser history me ek entry rakhte hain.
+     navSync() history ko humare kram ke barabar karta hai (kam ho to push, zyada ho to go(-n)).
+     Google wale link (iframe) me browser history nahi chhedte - wahan sirf ← Back button. */
+  var NV={p:[], quiet:false, at:0, wait:false, armed:false, on:!IN_GAS && !!(window.history&&history.pushState), base:{}, open:{}};
+  var OVS=['mWd','mPay','mPtp','mSetl','mEdit','mAddr','mUser'];     // upar wala box pehle
+  function ovTop(){ for(var i=0;i<OVS.length;i++) if(!$(OVS[i]).classList.contains('hide')) return OVS[i]; return document.body.classList.contains('menu')?'menu':null; }
+  function ovCount(){ var n=document.body.classList.contains('menu')?1:0; OVS.forEach(function(m){ if(!$(m).classList.contains('hide')) n++; }); return n; }
+  function navReset(){ NV.p=[]; }
+  function navSave(e){
+    e.y=window.pageYOffset||0;
+    e.date=S.date; e.court=S.court; e.calM=S.calM; e.stF=S.stF; e.stC=S.stC; e.pAdv=S.pAdv; e.pCourt=S.pCourt;
+    if(e.x && e.x.list && e.x.list===S.search) e.x.rev=S.rev||0;
+  }
+  function navTo(name){
+    var x=S.navX; S.navX=null;
+    if(NV.quiet) return;
+    var cur=NV.p[NV.p.length-1];
+    if(!cur || cur.p!==name || x){
+      if(cur) navSave(cur);
+      NV.p.push({p:name, x:x||null});
+      if(NV.p.length>40) NV.p.splice(1,1);
+      NV.stopScroll=true; if(cur) window.scrollTo({top:0,left:0,behavior:'instant'});
+    }
+    navPaint(); setTimeout(navSync,0);
+  }
+  function navPaint(){ $('btnBack').classList.toggle('hide', NV.p.length<2); }
+  /** pichhla page usi haal me (date, filter, search, jagah) */
+  function navShow(e){
+    if(e.p==='cases'){ S.court=e.court||'ALL'; }
+    if(e.p==='cal') S.calM=e.calM;
+    if(e.p==='setl'){ S.stF=e.stF; S.stC=e.stC; }
+    if(e.p==='pending'){ S.pAdvWant=e.pAdv; S.pCourtWant=e.pCourt; }
+    $('sQ').value=(e.x&&e.x.q)||'';
+    NV.quiet=true; S.noFocus=true;
+    try{ tab(e.p); } finally { NV.quiet=false; S.noFocus=false; }
+    if(e.p==='cases' && S.meta.user.role!=='viewer'){
+      if(e.date && e.date!==S.date) setDate(e.date);
+      else if(S.data && S.data.date===S.date) renderCases();
+    }
+    if(e.p==='search' && e.x){
+      var x=e.x;
+      if(x.list){ S.sSeq=(S.sSeq||0)+1; S.search=x.list; S.searchTotal=x.total; renderSearch(); $('sSum').innerHTML=x.sum; if(x.rev!==(S.rev||0)) runSearch(x,true); }
+      else runSearch(x);
+    }
+    navScroll(e.y||0); navPaint();
+  }
+  function navScroll(y){                                            // list aane tak ruk kar usi jagah
+    NV.stopScroll=false; var t0=Date.now(), me=NV.sc=(NV.sc||0)+1;
+    (function go(){
+      if(NV.stopScroll || me!==NV.sc) return;
+      var max=document.documentElement.scrollHeight-window.innerHeight, late=Date.now()-t0>8000;
+      window.scrollTo({top:Math.min(y,max),left:0,behavior:'instant'});
+      if(y<=max+1 || late || (S.busy<=0 && Date.now()-t0>400)) return;
+      setTimeout(go,60);
+    })();
+  }
+  ['touchstart','wheel','keydown'].forEach(function(n){ window.addEventListener(n, function(){ NV.stopScroll=true; }, {passive:true}); });
+
+  /* box me likha hua par save nahi kiya? */
+  function ovFields(m){ return [].slice.call($(m).querySelectorAll('input,select,textarea')); }
+  function ovVal(f){ return (f.type==='checkbox'||f.type==='radio') ? String(f.checked) : f.value; }
+  function ovDirty(m){
+    var b=NV.base[m]; if(!b) return false;
+    return b.some(function(o){ return $(m).contains(o.f) && !o.f.closest('.hide') && ovVal(o.f)!==o.v; });
+  }
+  function ovWatch(){
+    OVS.forEach(function(m){
+      var op=!$(m).classList.contains('hide');
+      if(op && !NV.open[m]) NV.base[m]=ovFields(m).map(function(f){ return {f:f, v:ovVal(f)}; });
+      if(!op) NV.base[m]=null;
+      NV.open[m]=op;
+    });
+    navSync();
+  }
+  /** ek kadam peeche: pehle box / menu band, phir pichhla page, aur Home pe "press again" */
+  function navBack(){
+    var o=ovTop();
+    if(o==='menu'){ document.body.classList.remove('menu'); return; }
+    if(o){ if(ovDirty(o) && !confirm('Discard changes?')) return; $(o).classList.add('hide'); return; }
+    if(NV.p.length>1){ NV.p.pop(); navShow(NV.p[NV.p.length-1]); return; }
+    if(NV.p.length){ NV.armed=false; toast('Press back again to exit'); }
+  }
+  function navSync(){
+    if(!NV.on || NV.wait) return;
+    var ov=ovCount();
+    if(NV.p.length>1 || (NV.p.length && ov)) NV.armed=true;
+    var want=(NV.p.length && NV.armed) ? NV.p.length+ov : 0;
+    try{
+      while(NV.at<want){ history.pushState({cd:1,i:NV.at+1},''); NV.at++; }
+      if(NV.at>want){
+        NV.wait=true; var t=NV.tm=setTimeout(function(){ if(NV.wait && NV.tm===t){ NV.wait=false; NV.at=navIdx(history.state); } },1500);
+        history.go(want-NV.at);
+      }
+    }catch(e){ NV.on=false; NV.wait=false; }
+  }
+  function navIdx(st){ return st && st.cd===1 ? st.i : 0; }
+  if(NV.on){
+    try{ history.scrollRestoration='manual'; }catch(e){}
+    NV.at=navIdx(history.state);                                    // page reload hua tha: purani entries hata do
+    window.addEventListener('popstate', function(ev){
+      var i=navIdx(ev.state), was=NV.at; NV.at=i;
+      if(NV.wait){ NV.wait=false; clearTimeout(NV.tm); navSync(); return; }
+      if(i<was && S.meta) navBack();
+      navSync();
+    });
+    // Home pe pehla tap: "press back again" ke liye ek entry (Chrome bina tap wali entry ko chhod deta hai)
+    document.addEventListener('click', function(){ if(S.meta && NV.p.length && !NV.armed){ NV.armed=true; navSync(); } }, true);
+    navSync();
+  }
+  var ovMO=new MutationObserver(ovWatch);
+  OVS.forEach(function(m){ ovMO.observe($(m),{attributes:true,attributeFilter:['class']}); });
+  ovMO.observe(document.body,{attributes:true,attributeFilter:['class']});
+  $('btnBack').onclick=function(){ navBack(); navSync(); };
+
   function tab(name){
+    navTo(name);
     document.body.classList.remove('menu');
     var tb=document.querySelector('nav [data-tab="'+name+'"]'); if($('ptitle')) $('ptitle').textContent= tb ? tb.textContent : (name==='search' ? '🔍 Search' : '');
     $('pCal').classList.toggle('hide', name!=='cal');
@@ -1391,13 +1514,31 @@
       root.querySelectorAll('[data-alls]').forEach(function(b){ b.onclick=function(){ openStatus('ALL', b.getAttribute('data-alls')); }; });
     });
   }
-  function openStatus(court, st){
+  function openStatus(court, st){ openSearch({kind:'st', key:'st|'+court+'|'+st, court:court, st:st, q:''}); }
+  /* v26: search / status list - har list ka apna "page", taaki Back se wahi list wapas aaye */
+  function openSearch(x){
+    var same=NV.p.length && NV.p[NV.p.length-1].x;
+    if(same && same.key===x.key) NV.p[NV.p.length-1].x=x;          // wahi search dobara = naya page nahi
+    else { S.navX=x; }
     S.noFocus=true; tab('search'); S.noFocus=false;
-    $('sSum').textContent='Loading…'; $('sList').innerHTML='';
-    api('byStatus',{court:court, st:st}).then(function(r){
+    runSearch(x);
+  }
+  function runSearch(x, quiet){
+    var sq=S.sSeq=(S.sSeq||0)+1, rev=S.rev||0;
+    if(!quiet){
+      $('sSum').textContent=x.kind==='st'?'Loading…':'Searching “'+x.q+'”…';
+      $('sList').innerHTML=x.kind==='st'?'':'<div class="empty">Searching…</div>';
+    }
+    (x.kind==='st' ? api('byStatus',{court:x.court, st:x.st}) : api('search',{q:x.q})).then(function(r){
+      if(sq!==S.sSeq) return;                                       // is beech doosri search ho gayi
       S.search=r.cases; S.searchTotal=r.total; renderSearch();
-      $('sSum').innerHTML=esc(court==='ALL'?'All your courts':court.replace(/ COURT$/,''))+' · '+pill(st)+' · '+fmtN(r.total)+' cases'+(r.total>r.cases.length?' (first '+r.cases.length+')':'');
-    }).catch(function(e){ $('sSum').textContent=e.message; });
+      if(x.kind==='st') $('sSum').innerHTML=esc(x.court==='ALL'?'All your courts':x.court.replace(/ COURT$/,''))+' · '+pill(x.st)+' · '+fmtN(r.total)+' cases'+(r.total>r.cases.length?' (first '+r.cases.length+')':'');
+      x.list=r.cases; x.total=r.total; x.sum=$('sSum').innerHTML; x.rev=rev;
+    }).catch(function(e){
+      if(sq!==S.sSeq) return;
+      if(quiet){ toast(e.message,true); return; }
+      if(x.kind==='st') $('sSum').textContent=e.message; else $('sList').innerHTML='<div class="empty">'+esc(e.message)+'</div>';
+    });
   }
   function renderCases(){
     var d=S.data;
@@ -1841,7 +1982,7 @@
     var ai=colIdx('ADDRESS'), a=val(nc,'ADDRESS')||'', ck=skey(val(old,'CC NO'));
     var fix=function(z){ if(z.court===old.court && skey(val(z,'CC NO'))===ck){ z.v[ai]=a; z.e[ai]=a; } };
     [S.data&&S.data.cases, S.search, S.pend&&S.pend.cases, S.proc&&S.proc.cases, S.va&&S.va.cases].forEach(function(arr){ if(arr) arr.forEach(fix); });
-    S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
+    S.rev=(S.rev||0)+1; S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
     if(S.data && !$('pCases').classList.contains('hide')) renderCases();
     if(S.search && !$('pSearch').classList.contains('hide')) renderSearch();
     if(S.pend && !$('pPending').classList.contains('hide')) renderPending();
@@ -1880,7 +2021,7 @@
     return null;
   }
   function replaceCase(old,nc,done){
-    S.dirty=true; S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
+    S.dirty=true; S.rev=(S.rev||0)+1; S.dc={}; if(S.data) S.dc[S.data.date]=S.data;
     [S.data&&S.data.cases, S.search, S.pend&&S.pend.cases].forEach(function(arr){
       if(!arr) return;
       for(var i=0;i<arr.length;i++) if(arr[i].r===old.r && arr[i].fp===old.fp){ nc._done = done || arr[i]._done; nc._k0 = arr[i]._k0 || stKind(val(arr[i],'CURRENT STATUS')); arr[i]=nc; }
@@ -1894,12 +2035,9 @@
   $('fSearch').addEventListener('submit', function(ev){
     ev.preventDefault();
     var q=$('sQ').value.trim();
-    if(q.length>=2){ S.noFocus=true; tab('search'); S.noFocus=false; $('sSum').textContent='Searching “'+q+'”…'; $('sQ').blur(); }
     if(q.length<2){ toast('Type at least 2 characters',true); return; }
-    $('sList').innerHTML='<div class="empty">Searching…</div>';
-    api('search',{q:q}).then(function(r){
-      S.search=r.cases; S.searchTotal=r.total; renderSearch();
-    }).catch(function(e){ $('sList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+    $('sQ').blur();
+    openSearch({kind:'q', key:'q|'+q.toUpperCase(), q:q});
   });
   function renderSearch(){
     var l=S.search||[];
@@ -1914,7 +2052,7 @@
   function loadPending(fresh){
     if(!S.pend) $('pnList').innerHTML='<div class="empty">Loading…</div>';
     if(fresh) S.dc={};
-    api('pending',{fresh:!!fresh}).then(function(d){ S.pend=d; S.pAdv=null; S.pCourt=S.pCourtWant||'ALL'; S.pCourtWant=null; renderPending(); })
+    api('pending',{fresh:!!fresh}).then(function(d){ S.pend=d; S.pAdv=S.pAdvWant||null; S.pAdvWant=null; S.pCourt=S.pCourtWant||'ALL'; S.pCourtWant=null; renderPending(); })
       .catch(function(e){ $('pnList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
   function daysAgo(k){ var t=parts(S.meta.today), p=parts(k); return Math.round((Date.UTC(t.y,t.m-1,t.d)-Date.UTC(p.y,p.m-1,p.d))/86400000); }
@@ -1996,7 +2134,7 @@
 
   /* ---------- menu + theme ---------- */
   $('btnMenu').onclick=function(){ document.body.classList.toggle('menu'); };
-  $('btnHome').onclick=function(){ S.date=S.meta.today; tab('cases'); loadCases(); window.scrollTo({top:0,behavior:'smooth'}); };
+  $('btnHome').onclick=function(){ S.date=S.meta.today; navReset(); tab('cases'); loadCases(); window.scrollTo({top:0,behavior:'smooth'}); };
   $('navBg').onclick=function(){ document.body.classList.remove('menu'); };
   function applyTheme(meta){
     var u=meta.user, cs=(u.role==='admin')?[]:(u.courts||[]);
