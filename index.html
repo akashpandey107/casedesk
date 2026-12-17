@@ -315,7 +315,15 @@
     color:var(--cc);opacity:.1;transform:rotate(-18deg);font-size:clamp(26px,17cqw,86px);text-transform:uppercase}
   .cwm b.two{font-size:clamp(24px,14cqw,72px)}
   .card .cwm b{font-size:clamp(30px,11cqw,110px)} .card .cwm b.two{font-size:clamp(28px,9.5cqw,96px)}
-  .mkv .addr,.kv .addr{white-space:pre-line}
+  /* v25: cube / card me address 1 line + Show more */
+  .aln{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .atx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .amore{flex:none;border:0;background:none;color:#2457c5;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;padding:6px 4px;margin:-6px -4px}
+  .amore:hover{text-decoration:underline}
+  .amore[hidden]{display:none}
+  .aln.open{display:block}
+  .aln.open .atx{white-space:pre-line;overflow:visible;overflow-wrap:anywhere}
+  .aln.open .amore{display:block;margin:0 -4px -4px}
   .addrbtn{background:#fff7e6;color:#92400e;border:1px solid #f5d08a}
   .pc .addr{font-size:12.5px;color:var(--ink2);margin-top:4px;white-space:pre-line;background:#fffbeb;border-radius:8px;padding:5px 8px;border:1px dashed #f5d08a}
   .pc .addr.none{background:none;border:none;padding:0;color:var(--mut);font-style:italic}
@@ -1311,6 +1319,36 @@
     var w=n.split(/\s+/), two=w.length>1 && n.length>8;
     return '<div class="cwm" aria-hidden="true"><b class="'+(two?'two':'')+'">'+(two?w.map(esc).join('<br>'):esc(n))+'</b></div>';
   }
+  /* v25: address 1 line me; lamba ho to "Show more" se poora khulta hai (Summon/Warrant list me poora hi rehta hai) */
+  function addrLine(c){
+    var a=String(val(c,'ADDRESS')||'').trim();
+    if(!a) return '<div class="wide addr"><span>📍 Address</span>—</div>';
+    return '<div class="wide addr"><span>📍 Address</span><div class="aln"><div class="atx">'+esc(a)+'</div>'+
+      '<button type="button" class="amore" aria-expanded="false"'+(addrRO?' hidden':'')+'>Show more</button></div></div>';
+  }
+  function addrFit(al){      // poora address 1 line me aa raha hai to button nahi
+    if(al.classList.contains('open') || !al.clientWidth) return;
+    var hide = al.firstChild.scrollWidth <= al.clientWidth+1, b=al.lastChild;
+    if(b.hidden!==hide) b.hidden=hide;
+  }
+  var addrRO = ('ResizeObserver' in window) ? new ResizeObserver(function(en){
+    requestAnimationFrame(function(){ en.forEach(function(x){ addrFit(x.target); }); });
+  }) : null;
+  if(addrRO){
+    new MutationObserver(function(ms){
+      ms.forEach(function(m){
+        m.removedNodes.forEach(function(n){ if(n.querySelectorAll) n.querySelectorAll('.aln').forEach(function(x){ addrRO.unobserve(x); }); });
+        m.addedNodes.forEach(function(n){ if(n.querySelectorAll) n.querySelectorAll('.aln').forEach(function(x){ addrRO.observe(x); }); });
+      });
+    }).observe(document.body,{childList:true,subtree:true});
+    if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ document.querySelectorAll('.aln').forEach(addrFit); });
+  }
+  document.addEventListener('click', function(ev){
+    var b=ev.target.closest && ev.target.closest('.amore'); if(!b) return;
+    var al=b.parentNode, open=al.classList.toggle('open');
+    b.textContent=open?'Show less':'Show more'; b.setAttribute('aria-expanded', open?'true':'false');
+    if(!open) addrFit(al);
+  });
   function miniCard(c,i,q,view){
     var f=function(label,v,cls){ return '<div class="'+(cls||'')+'"><span>'+label+'</span>'+(v?esc(v):'—')+'</div>'; };
     var cur=val(c,'CURRENT STATUS'), prev=val(c,'PREVIOUS STATUS'), cc=courtColor(c.court);
@@ -1319,7 +1357,7 @@
         (c._done?'<span class="tag ok">✓ Updated</span>':'')+'</div>'+
       '<div class="mkv">'+
         f('Father name',val(c,'FATHER NAME'))+f('File no',val(c,'FILE NO'))+
-        f('📍 Address',val(c,'ADDRESS'),'wide addr')+
+        addrLine(c)+
         '<div><span>Previous status</span>'+pill(prev,true)+'</div><div><span>Current status</span>'+pill(cur)+'</div>'+
         f('Status remark',val(c,'STATUS REMARK'),'wide')+
         f('Previous date',val(c,'PREVIOUS DATE'))+f('Next date',val(c,'NEXT DATE'),'hl')+
@@ -1443,7 +1481,7 @@
       '<div class="top"><div><div class="cc" style="color:'+courtColor(c.court)+'">CC '+esc(val(c,'CC NO')||'—')+'</div><div class="bn">'+esc(val(c,'BORROWER NAME')||'—')+'</div></div>'+tag+'</div>'+
       '<div class="kv">'+
         f('Father name','FATHER NAME')+ f('File no','FILE NO')+ f('AR / Advocate','AR/ADVOCATE')+
-        f('📍 Address','ADDRESS','wide addr')+
+        addrLine(c)+
         (showDate? f('Judge','JUDGE NAME') : f('Judge code','JUDGE CODE'))+ f('Previous date','PREVIOUS DATE')+
         '<div class="wide"><span>Status</span>'+(prev?pill(prev,true)+'<span class="arrow">→</span>':'')+pill(cur)+'</div>'+
         f('Remark','STATUS REMARK','wide')+
